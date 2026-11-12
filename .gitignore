@@ -1,0 +1,32 @@
+
+# Python 虚拟环境
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 本地数据库
+db.sqlite3
+db.sqlite3-journal
+
+# 用户上传的图片
+media/
+
+# 环境变量与密钥
+.env
+.env.*
+
+# 编辑器临时文件
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 测试缓存
+.pytest_cache/
+.coverage
+htmlcov/

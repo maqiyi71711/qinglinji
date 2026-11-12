@@ -1,0 +1,34 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}青邻集{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+    <!-- 全站公共导航栏 -->
+    <header class="navbar">
+        <div class="nav-inner">
+            <a class="logo" href="/">青邻集</a>
+            <span class="nav-slogan">让闲置遇见新主人</span>
+        </div>
+    </header>
+
+    <!-- 各模块的页面内容 -->
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- 公共页脚 -->
+    <footer class="footer">
+        青邻集 · 校园闲置物品交易与面交预约系统
+    </footer>
+</body>
+</html>
