@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}首页 - 青邻集{% endblock %}
@@ -18,27 +17,79 @@
         <span>面交预约</span>
         <span>教材专区</span>
     </div>
+
+    <p class="product-meta">当前有 {{ total_on_sale }} 件商品在售</p>
+</section>
+
+<form class="search-bar card" action="{% url 'catalog:product_list' %}" method="get" role="search">
+    <div class="form-group">
+        <label for="home-q">搜索商品</label>
+        <input id="home-q" class="form-control" type="search" name="q" maxlength="50"
+               placeholder="例如：高等数学、耳机、台灯">
+    </div>
+
+    <div class="form-group">
+        <label for="home-category">分类</label>
+        <select id="home-category" class="form-control" name="category">
+            <option value="">全部分类</option>
+            {% for value, label in categories %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class="btn btn-primary" type="submit">搜索</button>
+</form>
+
+<section class="features">
+    <h2>按分类逛逛</h2>
+
+    <div class="feature-grid">
+        {% for card in category_cards %}
+        <div class="feature-card">
+            <h3>
+                <a href="{% url 'catalog:product_list' %}?category={{ card.code }}">{{ card.label }}</a>
+            </h3>
+            <p>{{ card.count }} 件在售</p>
+        </div>
+        {% endfor %}
+    </div>
 </section>
 
 <section class="features">
-    <h2>我们的服务</h2>
+    <div class="page-header">
+        <h2>最新上架</h2>
+        <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">查看全部商品</a>
+    </div>
 
-    <div class="feature-grid">
-        <div class="feature-card">
-            <h3>闲置交易</h3>
-            <p>发布和寻找校园闲置好物。</p>
-        </div>
+    {% if latest_products %}
+    <div class="product-grid">
+        {% for product in latest_products %}
+        {% include 'market/_product_card.html' %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        还没有在售商品，等第一位同学发布第一件闲置吧。
+    </div>
+    {% endif %}
+</section>
 
-        <div class="feature-card">
-            <h3>校内面交</h3>
-            <p>自主选择校区与面交地点。</p>
-        </div>
+{% if textbook_products %}
+<section class="features">
+    <div class="page-header">
+        <h2>📚 教材专区</h2>
+        <a class="btn btn-secondary" href="{% url 'catalog:textbook_list' %}">进入教材专区</a>
+    </div>
 
-        <div class="feature-card">
-            <h3>教材专区</h3>
-            <p>让二手教材继续发挥价值。</p>
-        </div>
+    <p class="product-meta">书籍教材分类下的在售商品，买二手教材更省钱。</p>
+
+    <div class="product-grid">
+        {% for product in textbook_products %}
+        {% include 'market/_product_card.html' %}
+        {% endfor %}
     </div>
 </section>
+{% endif %}
 
 {% endblock %}

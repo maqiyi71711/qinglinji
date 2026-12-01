@@ -1,0 +1,11 @@
+{% if product.status == 'ON_SALE' %}
+<span class="status-badge status-on-sale">在售</span>
+{% elif product.status == 'RESERVED' %}
+<span class="status-badge status-reserved">已预订</span>
+{% elif product.status == 'SOLD' %}
+<span class="status-badge status-sold">已售出</span>
+{% elif product.status == 'OFF_SHELF' %}
+<span class="status-badge status-off-shelf">已下架</span>
+{% else %}
+<span class="status-badge">{{ product.get_status_display }}</span>
+{% endif %}
