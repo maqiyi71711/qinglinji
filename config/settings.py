@@ -16,6 +16,7 @@ import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+CHAT_IMAGE_ROOT = BASE_DIR / 'handoff_local' / 'private_chat_images'
 
 
 # Quick-start development settings - unsuitable for production

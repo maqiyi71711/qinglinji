@@ -1,10 +1,13 @@
 import uuid
+import hashlib
+from pathlib import Path
+from django.core.exceptions import ValidationError
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError
 from django.db.models import Count, OuterRef, Q, Subquery
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -19,7 +22,8 @@ def conversation_list(user):
     latest = Message.objects.filter(conversation_id=OuterRef("pk")).order_by("-id")
     return conversations_for(user).annotate(
         unread=Count("messages", filter=Q(messages__read_at__isnull=True) & ~Q(messages__sender=user)),
-        last_text=Subquery(latest.values("content")[:1]), last_time=Subquery(latest.values("created_at")[:1])).order_by("-updated_at", "-pk")
+        last_text=Subquery(latest.values("content")[:1]), last_kind=Subquery(latest.values('kind')[:1]),
+        last_time=Subquery(latest.values("created_at")[:1])).order_by("-updated_at", "-pk")
 
 
 def number(value, default=0):
@@ -30,8 +34,14 @@ def number(value, default=0):
 
 
 def serialize(message, user):
-    return {"id": message.pk, "content": message.content, "mine": message.sender_id == user.pk,
-            "time": timezone.localtime(message.created_at).isoformat(), "read": message.read_at is not None}
+    data = {"id": message.pk, "content": message.content, "mine": message.sender_id == user.pk,
+            "time": timezone.localtime(message.created_at).isoformat(), "read": message.read_at is not None, 'kind': message.kind}
+    if message.kind == 'IMAGE':
+        data.update(image=message.image_url, thumbnail=message.thumbnail_url)
+    elif message.kind == 'PRICE_CHANGE':
+        data.update(title=message.product_title, old_price=str(message.old_price), new_price=str(message.new_price),
+                    product_url=f'/products/{message.conversation.product_id}/')
+    return data
 
 
 def busy(exc):
@@ -83,9 +93,11 @@ def detail(request, id):
 @require_POST
 def send(request, id):
     conversation = get_object_or_404(conversations_for(request.user), pk=id)
-    form = MessageForm(request.POST)
+    if len(request.FILES.getlist('image')) > 1:
+        return JsonResponse({'error': '每条消息最多一张图片。'}, status=400)
+    form = MessageForm(request.POST, request.FILES)
     if not form.is_valid():
-        return JsonResponse({"error": "消息须为1至1000字，不能为空；发送标识须有效。"}, status=400)
+        return JsonResponse({"error": "请输入最多1000字文字或选择一张图片；发送标识须有效。"}, status=400)
     try:
         message = send_message(conversation, request.user, **form.cleaned_data)
     except RateLimited:
@@ -94,6 +106,10 @@ def send(request, id):
         return response
     except ChatConflict as exc:
         return JsonResponse({"error": str(exc)}, status=409)
+    except ValidationError as exc:
+        return JsonResponse({'error': '；'.join(exc.messages)}, status=400)
+    except OSError:
+        return JsonResponse({'error': '图片保存暂时失败，输入和选图已保留，请稍后重试。'}, status=503)
     except (IntegrityError, OperationalError) as exc:
         return busy(exc)
     return JsonResponse({"message": serialize(message, request.user)})
@@ -132,3 +148,31 @@ def badge(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "请先登录。"}, status=401)
     return JsonResponse({"unread": unread_for(request.user).count()})
+
+
+@login_required
+@require_GET
+def image_file(request, message_id, variant):
+    # Both identity and membership are checked before any conditional cache reply.
+    message = get_object_or_404(Message.objects.filter(conversation__in=conversations_for(request.user)),
+                                pk=message_id, kind='IMAGE')
+    field = message.thumbnail if variant == 'thumb' else message.image if variant == 'full' else None
+    if not field or not field.name:
+        raise Http404
+    root = Path(field.storage.location).resolve()
+    path = Path(field.path).resolve()
+    if root not in path.parents or path.suffix != '.jpg':
+        raise Http404
+    try:
+        body = path.read_bytes()
+    except OSError:
+        raise Http404
+    etag = '"'+hashlib.sha256(body).hexdigest()+'"'
+    response = HttpResponseNotModified() if request.headers.get('If-None-Match') == etag else HttpResponse(body, content_type='image/jpeg')
+    response['ETag'] = etag
+    # Browser may reuse body only after authorization is revalidated; no shared cache.
+    response['Cache-Control'] = 'private, no-cache, max-age=0, must-revalidate'
+    response['Vary'] = 'Cookie, Authorization'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    return response

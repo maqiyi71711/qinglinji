@@ -2,8 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponse
-from django.db.models import Q
-from orders.models import Order
+from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import override
@@ -11,6 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from .forms import ProductForm
 from .models import Product
+from .pricing import update_product
 from .views_catalog import OFF_SHELF, ON_SALE
 
 EDITABLE_STATUSES = (ON_SALE, OFF_SHELF)
@@ -49,15 +49,19 @@ def _product_form(request, product=None):
             if new_image:
                 image.save(image.name, image.file, save=False)
             try:
-                updated = _seller_products(request).filter(
-                    pk=product.pk, status__in=EDITABLE_STATUSES, updated_at=product.updated_at,
-                ).exclude(pk__in=Order.objects.filter(status__in=("PENDING", "CONFIRMED")).values("product_id")).filter(
-                    Q(price=proposal.price) | Q(status=ON_SALE),
-                ).update(
+                update_product(product.pk, request.user, dict(
                     title=proposal.title, price=proposal.price, category=proposal.category,
-                    campus=proposal.campus, description=proposal.description,
-                    image=image.name or "", updated_at=timezone.now(),
-                )
+                    campus=proposal.campus, description=proposal.description, image=image.name or ""), product.updated_at)
+                updated = True
+            except ValueError:
+                updated = False
+            except OperationalError as exc:
+                if new_image:
+                    image.delete(save=False)
+                if 'locked' not in str(exc).lower() and 'busy' not in str(exc).lower():
+                    raise
+                form.add_error(None, '数据库正忙，本次未保存，请保留输入后重试。')
+                return render(request, 'market/manage/form.html', {'form': form, 'editing': True}, status=409)
             except Exception:
                 if new_image:
                     image.delete(save=False)

@@ -2,13 +2,12 @@ from decimal import Decimal
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import OperationalError, transaction
+from django.db import OperationalError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_http_methods
-from orders.models import Order
 from .models import Product
+from .pricing import update_product
 
 
 class PriceForm(forms.Form):
@@ -17,13 +16,7 @@ class PriceForm(forms.Form):
 
 
 def change_price(product_id, seller, price, version=None):
-    with transaction.atomic():
-        products = Product.objects.filter(pk=product_id, seller=seller, status="ON_SALE").exclude(
-            pk__in=Order.objects.filter(status__in=("PENDING", "CONFIRMED")).values("product_id"))
-        if version is not None:
-            products = products.filter(updated_at=version)
-        if products.update(price=price, updated_at=timezone.now()) != 1:
-            raise ValueError("商品状态或内容已变化，只有无有效预约的在售商品可以改价。请重新打开页面。")
+    return update_product(product_id, seller, {'price': price}, version, price_only=True)
 
 
 @login_required

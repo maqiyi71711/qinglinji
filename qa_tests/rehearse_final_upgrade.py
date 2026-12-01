@@ -25,7 +25,9 @@ def snapshot(db):
     with closing(sqlite3.connect(db)) as sql:
         assert sql.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
         tables=('auth_user','market_product','orders_order','chat_conversation','chat_message')
-        return {table:list(sql.execute(f'SELECT * FROM {table} ORDER BY id')) for table in tables}
+        # Compare original deployed columns even after additive chat fields appear.
+        original_chat='id,content,client_id,created_at,read_at,conversation_id,sender_id'
+        return {table:list(sql.execute(f'SELECT {original_chat if table=="chat_message" else "*"} FROM {table} ORDER BY id')) for table in tables}
 
 
 def main():
@@ -59,7 +61,8 @@ def main():
         before=snapshot(db)
         executor=MigrationExecutor(connection)
         plan=[(m.app_label,m.name,backwards) for m,backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())]
-        assert plan==[('market','0002_demoproduct',False)],plan
+        self_expected={('market','0002_demoproduct',False),('chat','0002_message_image_message_image_digest_message_kind_and_more',False)}
+        assert set(plan)==self_expected,plan
         call_command('migrate',interactive=False,verbosity=0)
         assert snapshot(db)==before
         original_images={p.pk:p.image.name for p in Product.objects.all()}

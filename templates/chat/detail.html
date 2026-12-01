@@ -11,10 +11,11 @@
 {% if older %}<a class="chat-history" href="?before={{ history.0.pk }}">查看更早消息</a>{% endif %}
 {% if history_mode %}<p class="alert alert-info">正在查看历史消息，<a href="{% url 'chat:detail' conversation.pk %}">回到最新消息</a>后继续实时交流。</p>{% endif %}
 <div class="chat-log" data-chat-log role="log" aria-label="聊天消息" aria-live="polite">
-{% for message in history %}<article data-message-id="{{ message.pk }}" class="chat-message {% if message.sender_id == user.pk %}mine{% endif %}"><div class="chat-bubble"><p>{{ message.content }}</p><time>{{ message.created_at|date:'m-d H:i' }}</time></div></article>{% empty %}<p class="product-meta" data-chat-empty>还没有消息，打个招呼吧。</p>{% endfor %}
+{% for message in history %}{% include 'chat/_message.html' %}{% empty %}<p class="product-meta" data-chat-empty>还没有消息，打个招呼吧。</p>{% endfor %}
 </div>
-<form method="post" action="{% url 'chat:send' conversation.pk %}" data-chat-form>
-{% csrf_token %}{{ form.client_id }}<div class="form-group"><label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>{{ form.content }}</div>
-<div class="actions"><button type="submit" class="btn btn-primary">发送</button><p class="product-meta" data-chat-feedback role="status">纯文字交流，最多1000字。议价不会自动修改价格。</p></div>
-</form></section>{% endblock %}
+<form method="post" enctype="multipart/form-data" action="{% url 'chat:send' conversation.pk %}" data-chat-form>
+{% csrf_token %}{{ form.client_id }}<div class="chat-compose"><label class="btn btn-secondary chat-upload" for="{{ form.image.id_for_label }}" title="从相册选择或使用设备拍照">▧ 图片</label>{{ form.image }}<div class="form-group"><label for="{{ form.content.id_for_label }}">{{ form.content.label }}</label>{{ form.content }}</div></div>
+<div class="chat-selection" data-chat-selection hidden><img data-chat-preview alt="待发送图片预览"><button class="btn btn-secondary" type="button" data-chat-cancel>取消图片</button><p>确认后再发送；最多一张、5MB。</p></div>
+<div class="actions"><button type="submit" class="btn btn-primary">发送</button><p class="product-meta" data-chat-feedback role="status">最多1000字，可附一张图片。议价不会自动修改价格。</p></div>
+</form><dialog class="chat-lightbox" data-chat-lightbox><button type="button" class="btn btn-secondary" data-chat-close>关闭大图</button><img alt="聊天大图" data-chat-large><p data-chat-large-error hidden>大图加载失败，请关闭后重试。</p></dialog></section>{% endblock %}
 {% block extra_js %}<script src="{% static 'chat/chat.js' %}" defer></script>{% endblock %}
