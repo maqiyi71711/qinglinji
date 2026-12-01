@@ -1,26 +1,21 @@
-# 仅初始化本地开发数据库，不覆盖已有账号、商品，不创建订单。
 from decimal import Decimal
 from getpass import getpass
+from hashlib import sha256
+import json
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.files import File
 from django.db import transaction
 
 from market.models import Product
+from qa_tests.demo_products import LEGACY_DESCRIPTIONS, PRODUCTS
 
-SAMPLES = [
-    ("高等数学教材", "BOOK", "20.00", "教材笔记少，保存良好"),
-    ("大学英语教材", "BOOK", "15.00", "适合课程复习"),
-    ("蓝牙耳机", "DIGITAL", "59.00", "演示用数码商品"),
-    ("无线鼠标", "DIGITAL", "35.00", "办公学习使用"),
-    ("宿舍护眼台灯", "DAILY", "35.00", "宿舍学习用品"),
-    ("宿舍收纳盒", "DAILY", "10.00", "闲置收纳用品"),
-    ("羽毛球拍", "OTHER", "45.00", "校园运动用品"),
-    ("校园帆布包", "OTHER", "12.00", "日常出行使用"),
-]
+DEMO_PREFIX = "【课程演示】"
+LEGACY_PREFIX = "【本地演示】"
 
 
 def ensure_local_database():
@@ -35,11 +30,18 @@ def ensure_local_database():
 
 def seed_demo():
     ensure_local_database()
+    assets = Path(settings.BASE_DIR) / "demo_assets" / "products"
+    legacy_hashes = json.loads(
+        (assets.parent / "legacy_illustration_hashes.json").read_text(encoding="utf-8")
+    )
+    for slug, *_ in PRODUCTS:
+        if not (assets / f"{slug}.jpg").is_file():
+            raise FileNotFoundError(f"缺少演示图片 {slug}.jpg")
+
     User = get_user_model()
     names = ("seller_demo", "buyer_demo", "buyer_test")
     existing = set(User.objects.filter(username__in=names).values_list("username", flat=True))
-    if existing:
-        print("已有同名账号将保留原密码和权限：", ", ".join(sorted(existing)))
+    password = None
     if len(existing) < len(names):
         password = getpass("请设置本地演示账号密码（输入时不显示）：")
         if password != getpass("请再次输入密码："):
@@ -50,33 +52,58 @@ def seed_demo():
                 if name not in existing:
                     validate_password(password, User(username=name))
         except ValidationError as exc:
-            print("密码不符合要求：", "; ".join(exc.messages))
+            print("密码不符合要求：", "；".join(exc.messages))
             return
-    else:
-        password = None
 
-    count_users = count_products = 0
-    with transaction.atomic():
-        for name in names:
-            user, created = User.objects.get_or_create(username=name)
-            if created:
-                if password is None:
-                    raise RuntimeError("账号状态发生变化，请重新执行。")
-                user.set_password(password)
-                user.save(update_fields=["password"])
-                count_users += 1
-        seller = User.objects.get(username="seller_demo")
-        for title, category, price, description in SAMPLES:
-            _, created = Product.objects.get_or_create(
-                seller=seller, title=title,
-                defaults={
-                    "description": "【本地演示】" + description,
-                    "category": category,
-                    "price": Decimal(price),
-                    "campus": "演示校区",
-                    "status": "ON_SALE",
-                },
-            )
-            count_products += int(created)
-    print(f"初始化完成：新增账号 {count_users} 个，新增商品 {count_products} 件。")
-    print("已有数据保持不变；未创建管理员或订单。")
+    count_users = count_products = count_images = 0
+    written_files = []
+    try:
+        with transaction.atomic():
+            for name in names:
+                user, created = User.objects.get_or_create(username=name)
+                if created:
+                    if password is None:
+                        raise RuntimeError("账号状态发生变化，请重新执行。")
+                    user.set_password(password)
+                    user.save(update_fields=["password"])
+                    count_users += 1
+
+            seller = User.objects.get(username="seller_demo")
+            for slug, title, category, price, description in PRODUCTS:
+                matches = Product.objects.filter(seller=seller, title=title)
+                product = matches.filter(description__startswith=DEMO_PREFIX).first()
+                if product is None:
+                    product = matches.filter(description__startswith=LEGACY_PREFIX).first()
+                if product is None:
+                    if matches.exists():
+                        print(f"跳过同名非演示商品：{title}")
+                        continue
+                    product = Product.objects.create(
+                        seller=seller, title=title, category=category, price=Decimal(price),
+                        campus="演示校区", description=DEMO_PREFIX + description,
+                    )
+                    count_products += 1
+
+                changes = {}
+                if title in LEGACY_DESCRIPTIONS and product.description == LEGACY_PREFIX + LEGACY_DESCRIPTIONS[title]:
+                    changes["description"] = DEMO_PREFIX + description
+                replace_illustration = False
+                if product.image and product.image.name == f"products/course-demo-{slug}.jpg":
+                    try:
+                        with product.image.open("rb") as image:
+                            replace_illustration = sha256(image.read()).hexdigest() == legacy_hashes[slug]
+                    except FileNotFoundError:
+                        replace_illustration = True
+                if not product.image or replace_illustration:
+                    with (assets / f"{slug}.jpg").open("rb") as source:
+                        product.image.save(f"course-demo-{slug}.jpg", File(source), save=False)
+                    written_files.append((product.image.storage, product.image.name))
+                    changes["image"] = product.image.name
+                    count_images += 1
+                if changes:
+                    Product.objects.filter(pk=product.pk).update(**changes)
+    except Exception:
+        for storage, name in written_files:
+            storage.delete(name)
+        raise
+    print(f"初始化完成：新增账号 {count_users} 个，新增商品 {count_products} 件，写入图片 {count_images} 张。")

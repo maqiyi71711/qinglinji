@@ -221,12 +221,12 @@ img { max-width: 100%; }
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .65fr);
     align-items: center; gap: 24px; text-align: left;
     background: linear-gradient(115deg, #e8f1e5, #f2f3e6);
-    padding: clamp(28px, 5vw, 60px);
+    padding: clamp(22px, 3.2vw, 40px);
 }
-.market-hero h1 { font-size: clamp(32px, 5vw, 54px); letter-spacing: -.035em; }
+.market-hero h1 { font-size: clamp(29px, 4vw, 46px); letter-spacing: -.035em; }
 .market-hero .hero-kicker { color: var(--primary-hover); font-weight: 700; margin-bottom: 10px; }
-.market-hero .hero-actions { justify-content: flex-start; }
-.hero-art { width: 100%; max-width: 300px; justify-self: center; }
+.market-hero .hero-actions { justify-content: flex-start; margin-top: 16px; }
+.hero-art { width: 100%; max-width: 232px; justify-self: center; }
 .home-search { margin: 18px 0 0; }
 .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .category-link { display: grid; gap: 6px; text-decoration: none; }
@@ -278,3 +278,38 @@ img { max-width: 100%; }
     .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .product-detail, .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Product image selection */
+.form-group:has([data-image-input]) { position: relative; }
+.form-group label.image-dropzone {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 16px;
+    margin: 6px 0 10px;
+    border: 1px dashed var(--primary);
+    border-radius: 12px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    cursor: pointer;
+}
+.image-dropzone:hover, .image-dropzone.is-dragging {
+    background: #d7e8da;
+    border-style: solid;
+}
+.form-group:has([data-image-input]:focus-visible) .image-dropzone {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+.form-group [data-image-input] {
+    position: absolute;
+    width: 1px;
+    min-height: 0;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+}
+.form-group .image-clear { margin-top: 8px; font-size: .875rem; font-weight: 400; }
+[data-image-error] { color: var(--danger); margin: 0 0 8px; }
+[data-image-remove][hidden] { display: none; }
+[data-current-image] { margin: 8px 0; }

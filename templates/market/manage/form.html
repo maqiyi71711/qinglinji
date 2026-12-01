@@ -8,7 +8,6 @@
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% include 'accounts/_fields.html' %}
-        <img class="upload-preview" data-image-preview alt="待上传的商品图片预览" hidden>
         <div class="actions">
             <button class="btn btn-primary" type="submit">{% if editing %}保存修改{% else %}发布商品{% endif %}</button>
             <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">我的商品</a>
@@ -16,4 +15,4 @@
     </form>
 </section>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'market/image-preview.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'market/image-preview.js' %}?v=2" defer></script>{% endblock %}
