@@ -1,6 +1,7 @@
 .orders-page { --primary: #23795c; --primary-light: #e6f4ed; --text: #26352f; --muted: #60736a; max-width: 1100px; margin: auto; color: var(--text); }
 .orders-page .card, .orders-page .order-card { border-radius: 12px; background: #fff; }
 .orders-page .btn { border-radius: 8px; }
+@media (pointer: coarse), (max-width: 768px) { .orders-page .btn { min-height: 44px; } }
 .orders-page h2 { font-size: 21px; margin-top: 0; }
 .booking-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: 24px; }
 .booking-grid > * { min-width: 0; }
