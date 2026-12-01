@@ -1,0 +1,24 @@
+<article class="product-card">
+    <a href="{% url 'catalog:product_detail' product.pk %}">
+        {% if product.image %}
+        <img class="product-image" src="{{ product.image.url }}" alt="{{ product.title }}">
+        {% else %}
+        <div class="product-image product-image-placeholder">暂无图片</div>
+        {% endif %}
+    </a>
+
+    <div class="product-card-body">
+        <h3 class="product-title">
+            <a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a>
+        </h3>
+
+        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }}</p>
+
+        <span class="price">¥{{ product.price }}</span>
+
+        <div class="actions">
+            {% include 'market/_status_badge.html' %}
+            <a class="btn btn-secondary" href="{% url 'catalog:product_detail' product.pk %}">查看详情</a>
+        </div>
+    </div>
+</article>
