@@ -24,11 +24,13 @@ class ChatMigrationTests(TransactionTestCase):
             self.assertIn('chat_conversation',connection.introspection.table_names())
             order.refresh_from_db()
             self.assertEqual((User.objects.count(),Product.objects.count(),Order.objects.count(),order.total_price),expected)
-            from chat.models import Conversation,Message
-            conversation=Conversation.objects.create(product=product,buyer=buyer,seller=seller)
-            Message.objects.create(conversation=conversation,sender=buyer,content='迁移后消息')
+            historical=MigrationExecutor(connection).loader.project_state([('chat','0001_initial')]).apps
+            Conversation=historical.get_model('chat','Conversation');Message=historical.get_model('chat','Message')
+            conversation=Conversation.objects.create(product_id=product.pk,buyer_id=buyer.pk,seller_id=seller.pk)
+            Message.objects.create(conversation=conversation,sender_id=buyer.pk,content='迁移后消息')
             MigrationExecutor(connection).migrate([('chat',None)])
             order.refresh_from_db()
             self.assertEqual((User.objects.count(),Product.objects.count(),Order.objects.count(),order.total_price),expected)
         finally:
-            MigrationExecutor(connection).migrate([('chat','0001_initial')])
+            executor=MigrationExecutor(connection)
+            executor.migrate(executor.loader.graph.leaf_nodes())

@@ -33,6 +33,7 @@ SECURE_REFERRER_POLICY = "same-origin"
 SECURE_PROXY_SSL_HEADER = None
 ROOT_URLCONF = "config.public_urls"
 PUBLIC_DATA_ROOT = BASE_DIR / "handoff_local" / "public_demo"  # noqa: F405
+CHAT_IMAGE_ROOT = PUBLIC_DATA_ROOT / 'private_chat_images'
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3",
                         "NAME": PUBLIC_DATA_ROOT / "db.sqlite3", "OPTIONS": {"timeout": 20}}}
 MEDIA_ROOT = PUBLIC_DATA_ROOT / "media"

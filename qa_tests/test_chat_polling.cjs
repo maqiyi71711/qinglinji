@@ -7,12 +7,13 @@ const chatSource = fs.readFileSync(path.join(__dirname, '../static/chat/chat.js'
 const badgeSource = fs.readFileSync(path.join(__dirname, '../static/chat/badge.js'), 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function fixture(interval = 10, badgeOnly = false) {
+function fixture(interval = 10, badgeOnly = false, withImage = false) {
     const timers = new Map(), events = {}, nodes = [], requests = [], replies = [];
     let sequence = 0, nonce = 0;
     const badge = {dataset: {interval, url: '/chat/badge/'}, textContent: ''};
     const feedback = {}, price = {textContent: '¥59.00'}, status = {textContent: '在售'};
     const input = {value: ''}, submit = {};
+    const fileInput={files:[],value:'',addEventListener(name,fn){events.fileChange=fn;}}, selection={hidden:true}, preview={},cancel={addEventListener(name,fn){events.cancelImage=fn;}};
     const form = {elements: {content: input, client_id: {value: ''}, csrfmiddlewaretoken: {value: 'csrf'}},
         action: '/chat/1/send/', querySelector: () => submit,
         addEventListener: (name, fn) => { events.submit = fn; }};
@@ -20,17 +21,19 @@ function fixture(interval = 10, badgeOnly = false) {
         querySelector: () => null, querySelectorAll: () => nodes,
         insertBefore: (node, next) => { const i = nodes.indexOf(next); nodes.splice(i < 0 ? nodes.length : i, 0, node); },
         addEventListener: () => {}};
+    if(withImage)form.elements.image=fileInput;
     const root = {dataset: {cursor: '0', interval, updates: '/chat/1/updates/', read: '/chat/1/read/'},
         querySelector: selector => ({'[data-chat-log]': log, form, '[data-chat-feedback]': feedback,
-            '[data-chat-price]': price, '[data-chat-status]': status})[selector]};
+            '[data-chat-price]': price, '[data-chat-status]': status,'[data-chat-selection]':selection,
+            '[data-chat-preview]':preview,'[data-chat-cancel]':cancel})[selector]};
     const document = {hidden: false, body: {dataset: {}},
         querySelector: selector => selector === '[data-chat]' ? (badgeOnly ? null : root) : badge,
         querySelectorAll: () => [badge],
         createElement: () => ({dataset: {}, append() {}}),
         addEventListener: (name, fn) => { events[name] = fn; }};
     const context = {document, window: {addEventListener: (name, fn) => { events[name] = fn; }},
-        crypto: {randomUUID: () => `nonce-${++nonce}`}, URLSearchParams, AbortController, Uint8Array,
-        FormData: class {constructor() {this.content = input.value; this.client_id = form.elements.client_id.value;}},
+        crypto: {randomUUID: () => `nonce-${++nonce}`}, URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}},URLSearchParams, AbortController, Uint8Array,
+        FormData: class {constructor() {this.content = input.value; this.client_id = form.elements.client_id.value;} delete(key){delete this[key];} append(key,value){this[key]=value;}},
         setTimeout: (fn, ms) => {timers.set(++sequence, {fn, ms}); return sequence;},
         clearTimeout: id => timers.delete(id),
         fetch: async (url, options) => {
@@ -41,7 +44,7 @@ function fixture(interval = 10, badgeOnly = false) {
         }};
     const source = badgeOnly ? badgeSource : chatSource;
     vm.runInNewContext(source, context);
-    return {context, source, timers, events, document, root, badge, feedback, input, form, nodes, requests,
+    return {context, source, timers, events, document, root, badge, feedback, input, form, nodes, requests,fileInput,selection,
         reply(data, status = 200, retry = '45') {replies.push({ok: status === 200, status,
             headers: {get: () => retry}, json: async () => data});},
         queue(reply) {replies.push(reply);},
@@ -85,5 +88,15 @@ function fixture(interval = 10, badgeOnly = false) {
     badge.reply({unread: 2}); await badge.tick();
     assert.equal(badge.badge.textContent, 2); assert.equal(badge.delay(), 10000);
     assert.equal(fixture(4).delay(), 4000);
+    const image = fixture(10,false,true);
+    const file={name:'photo.png',size:1200,lastModified:1};image.fileInput.files=[file];image.events.fileChange();
+    assert.equal(image.requests.length,0,'choosing image must not send');assert.equal(image.selection.hidden,false);
+    image.input.value='image caption';image.queue(new Error('offline'));await image.send();
+    const imageNonce=image.requests.at(-1).options.body.client_id;
+    assert.equal(image.selection.hidden,false);assert.equal(image.input.value,'image caption');
+    image.reply({},429);await image.send();assert.equal(image.requests.at(-1).options.body.client_id,imageNonce);
+    image.fileInput.files=[{...file}];image.events.fileChange();image.queue(new Error('offline'));await image.send();
+    assert.notEqual(image.requests.at(-1).options.body.client_id,imageNonce,'different selection uses a new nonce');
+    image.events.cancelImage();assert.equal(image.selection.hidden,true);assert.equal(image.input.value,'image caption');
     console.log('PASS: chat/badge 10s/4s, duplicate guard, hidden/resume, no overlap, 429/network backoff, recovery, draft and retry nonce');
 })().catch(error => {console.error(error); process.exitCode = 1;});

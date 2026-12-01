@@ -1,0 +1,11 @@
+<article data-message-id="{{ message.pk }}" class="chat-message {% if message.kind == 'PRICE_CHANGE' %}system{% elif message.sender_id == user.pk %}mine{% endif %}"><div class="chat-bubble">
+{% if message.kind == 'PRICE_CHANGE' %}
+<p class="system-label">系统通知 · 商品价格已更新</p><h3>{{ message.product_title }}</h3>
+<p><del>原价 ¥{{ message.old_price }}</del> → <strong class="price">现价 ¥{{ message.new_price }}</strong></p>
+<p>{% if message.new_price < message.old_price %}商品已降价{% else %}商品价格上涨{% endif %}，请以最新价格为准。</p>
+<a href="{% url 'catalog:product_detail' conversation.product_id %}">查看商品</a>
+{% else %}
+{% if message.kind == 'IMAGE' %}<button type="button" class="chat-image-button" data-chat-full="{{ message.image_url }}" aria-label="查看聊天大图"><img class="chat-picture" src="{{ message.thumbnail_url }}" alt="聊天图片" loading="lazy" decoding="async"></button><p class="image-load-error" hidden>图片暂时无法加载，请重新打开会话后重试。</p>{% endif %}
+{% if message.content %}<p>{{ message.content }}</p>{% endif %}
+{% endif %}
+<time>{{ message.created_at|date:'m-d H:i' }}</time></div></article>

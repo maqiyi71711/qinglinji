@@ -153,7 +153,9 @@ class PriceChatTests(TestCase):
         order.refresh_from_db();self.product.refresh_from_db()
         self.assertEqual((order.total_price,order.status,self.product.status),(Decimal('49'),'COMPLETED','SOLD'))
         self.assertContains(buyer.get(f'/chat/{conversation.pk}/'),'49元可以吗')
-        self.assertEqual(Message.objects.count(),1)
+        self.assertEqual(Message.objects.filter(kind='TEXT').count(),1)
+        self.assertEqual(Message.objects.filter(kind='PRICE_CHANGE',old_price=59,new_price=49).count(),1)
+        self.assertEqual(Message.objects.count(),2)
 
 
 class PriceReservationCompetitionTests(TransactionTestCase):

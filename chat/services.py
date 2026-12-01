@@ -1,10 +1,13 @@
 from datetime import timedelta
+import uuid
 from django.core.exceptions import PermissionDenied
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 from market.models import Product
 from .models import Conversation, Message
+from .images import prepare_image
 
 
 class ChatConflict(Exception):
@@ -32,23 +35,53 @@ def start_conversation(product_id, buyer):
         return conversation
 
 
-def send_message(conversation, user, content, client_id):
+def send_message(conversation, user, content, client_id, image=None):
     if user.pk not in (conversation.buyer_id, conversation.seller_id):
         raise PermissionDenied
-    with transaction.atomic():
-        Conversation.objects.filter(pk=conversation.pk).update(updated_at=F("updated_at"))
-        existing = Message.objects.filter(conversation=conversation, sender=user, client_id=client_id).first()
-        if existing:
-            if existing.content != content:
-                raise ChatConflict("重复请求标识已用于另一条消息，请重新发送。")
-            return existing
-        now = timezone.now()
-        sent = Message.objects.filter(sender=user)
-        if sent.filter(created_at__gte=now-timedelta(seconds=1)).exists() or sent.filter(created_at__gte=now-timedelta(minutes=1)).count() >= 20:
-            raise RateLimited
-        message = Message.objects.create(conversation=conversation, sender=user, content=content, client_id=client_id)
-        Conversation.objects.filter(pk=conversation.pk).update(updated_at=now)
-        return message
+    prepared = prepare_image(image) if image else None
+    written = []
+    try:
+        with transaction.atomic():
+            Conversation.objects.filter(pk=conversation.pk).update(updated_at=F("updated_at"))
+            existing = Message.objects.filter(conversation=conversation, sender=user, client_id=client_id).first()
+            digest = prepared.digest if prepared else ''
+            if existing:
+                if existing.kind == 'PRICE_CHANGE' or existing.content != content or existing.image_digest != digest:
+                    raise ChatConflict("重复请求标识已用于另一条消息，请重新发送。")
+                return existing
+            now = timezone.now()
+            sent = Message.objects.filter(sender=user).exclude(kind='PRICE_CHANGE')
+            if sent.filter(created_at__gte=now-timedelta(seconds=1)).exists() or sent.filter(created_at__gte=now-timedelta(minutes=1)).count() >= 20:
+                raise RateLimited
+            message = Message(conversation=conversation, sender=user, content=content, client_id=client_id,
+                              kind='IMAGE' if prepared else 'TEXT', image_digest=digest)
+            if prepared:
+                name = uuid.uuid4().hex
+                for field, data, suffix in ((message.image, prepared.full, 'full'), (message.thumbnail, prepared.thumbnail, 'thumb')):
+                    field.save(f'{name}-{suffix}.jpg', ContentFile(data), save=False)
+                    written.append((field.storage, field.name))
+            message.save(force_insert=True)
+            Conversation.objects.filter(pk=conversation.pk).update(updated_at=now)
+            return message
+    except Exception:
+        for storage, name in written:
+            storage.delete(name)
+        raise
+
+
+def notify_price_change(product, old_price, new_price):
+    """Caller holds the product write transaction; never call from demo seeding."""
+    if old_price == new_price:
+        return
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError('Price notifications require the product transaction.')
+    conversations = list(Conversation.objects.filter(product=product, seller_id=product.seller_id).exclude(buyer_id=product.seller_id))
+    event = uuid.uuid4()
+    Message.objects.bulk_create([Message(conversation=c, sender_id=product.seller_id, kind='PRICE_CHANGE',
+        content='商品价格已更新', product_title=product.title, old_price=old_price, new_price=new_price, price_event=event)
+        for c in conversations])
+    if conversations:
+        Conversation.objects.filter(pk__in=[c.pk for c in conversations]).update(updated_at=timezone.now())
 
 
 def unread_for(user):
