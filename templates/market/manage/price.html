@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}修改价格 - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card"><h1>修改价格</h1>
+{% if product.image %}<img class="upload-preview" src="{{ product.image.url }}?w=480" alt="{{ product.title }}">{% endif %}
+<h2>{{ product.title }}</h2><p>当前价格 <strong class="price">¥{{ product.price }}</strong></p>
+<p class="product-meta">仅可修改无有效预约的在售商品。历史订单金额不会改变。</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+<div class="form-group">{{ form.price.label_tag }}{{ form.price }}{{ form.price.errors }}</div>
+<div class="actions"><button class="btn btn-primary" style="min-height:44px" type="submit">确认修改</button><a class="btn btn-secondary" href="{% url 'catalog:product_detail' product.pk %}">取消</a></div>
+</form></section>{% endblock %}

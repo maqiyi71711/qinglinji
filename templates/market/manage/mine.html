@@ -5,6 +5,7 @@
     <h1>我的商品</h1>
     <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
 </div>
+<div data-sync-region>
 {% if page_obj.object_list %}
 <div class="product-grid">
     {% for product in page_obj %}
@@ -15,4 +16,5 @@
 {% else %}
 <div class="empty-state">还没有发布商品。<a href="{% url 'catalog:product_create' %}">发布第一件闲置</a></div>
 {% endif %}
+</div>
 {% endblock %}

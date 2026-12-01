@@ -5,10 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}青邻集{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=storefront-1">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=storefront-2">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if sync_url %} data-sync-url="{{ sync_url }}" data-sync-kind="{{ sync_kind }}" data-sync-interval="{{ sync_interval }}"{% endif %}>
     <header class="navbar">
         <div class="nav-inner">
             <a class="logo brand" href="{% url 'home' %}">
@@ -22,25 +22,23 @@
                 <a href="{% url 'home' %}"{% if request.resolver_match.view_name == 'home' %} aria-current="page"{% endif %}>首页</a>
                 <a href="{% url 'catalog:product_list' %}"{% if request.resolver_match.view_name == 'catalog:product_list' and not is_textbook_zone %} aria-current="page"{% endif %}>全部商品</a>
                 <a href="{% url 'catalog:textbook_list' %}"{% if is_textbook_zone %} aria-current="page"{% endif %}>教材专区</a>
-                {% url 'accounts:login' as login_url %}
-                {% url 'catalog:product_create' as create_url %}
-                {% if login_url or user.is_authenticated %}<a class="nav-publish" href="{{ create_url }}"{% if request.resolver_match.view_name == 'catalog:product_create' %} aria-current="page"{% endif %}>发布闲置</a>{% endif %}
+                <a class="nav-publish" href="{% url 'catalog:product_create' %}"{% if request.resolver_match.view_name == 'catalog:product_create' %} aria-current="page"{% endif %}>发布闲置</a>
             </nav>
             <div class="nav-links account-nav">
                 {% order_url 'list' as order_list %}
                 {% if order_list %}<a href="{{ order_list }}">我的订单</a>
                 {% elif user.is_authenticated %}<span class="nav-slogan" title="订单功能接入后开放">我的订单 · 待开放</span>{% endif %}
-                {% if login_url %}
-                    {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:profile' %}">个人中心</a>
-                    <form method="post" action="{% url 'accounts:logout' %}">
-                        {% csrf_token %}
-                        <button class="nav-button" type="submit">退出</button>
-                    </form>
-                    {% else %}
-                    <a href="{{ login_url }}">登录</a>
-                    <a class="nav-register" href="{% url 'accounts:register' %}">注册</a>
-                    {% endif %}
+                {% if user.is_authenticated %}
+                {% url 'chat:inbox' as chat_inbox_url %}{% url 'chat:badge' as chat_badge_url %}
+                {% if chat_inbox_url %}<a href="{{ chat_inbox_url }}">消息中心 <span data-unread-count data-url="{{ chat_badge_url }}" data-interval="{{ chat_poll_interval }}">{% if chat_unread %}{{ chat_unread }}{% endif %}</span></a>{% endif %}
+                <a href="{% url 'accounts:profile' %}">个人中心</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-button" type="submit">退出</button>
+                </form>
+                {% else %}
+                <a href="{% url 'accounts:login' %}">登录</a>
+                <a class="nav-register" href="{% url 'accounts:register' %}">注册</a>
                 {% endif %}
             </div>
         </div>
@@ -55,7 +53,10 @@
     </main>
     <footer class="footer">
         <strong>青邻集</strong> <span>让闲置遇见新主人，让校园生活更绿色。</span>
+        <a class="photo-credits" href="{% static 'market/demo-photo-credits.html' %}">演示照片来源</a>
     </footer>
     {% block extra_js %}{% endblock %}
+    {% if sync_url %}<script src="{% static 'sync/live.js' %}" defer></script>{% endif %}
+    {% if user.is_authenticated %}<script src="{% static 'chat/badge.js' %}" defer></script>{% endif %}
 </body>
 </html>

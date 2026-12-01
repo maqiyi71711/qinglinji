@@ -1,0 +1,17 @@
+{% if widget.is_initial %}
+<img class="upload-preview" data-current-image src="{{ widget.value.url }}" alt="当前商品图片">
+{% endif %}
+<label class="image-dropzone" for="{{ widget.attrs.id }}" data-image-dropzone>
+    <strong>{% if widget.is_initial %}选择替换图片{% else %}选择商品图片{% endif %}</strong>
+    <span class="help-text">也可以把图片拖到这里</span>
+</label>
+{% include "django/forms/widgets/input.html" %}
+<img class="upload-preview" data-image-preview alt="待上传的商品图片预览" hidden>
+<p class="image-selection" data-image-error role="alert" hidden></p>
+<button class="btn btn-secondary image-selection" type="button" data-image-remove hidden>移除待上传图片</button>
+{% if widget.is_initial and not widget.required %}
+<label class="image-clear">
+    <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}{% if widget.attrs.checked %} checked{% endif %}>
+    保存时删除原图
+</label>
+{% endif %}

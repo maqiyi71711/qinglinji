@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponse
+from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import override
@@ -9,9 +10,9 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from .forms import ProductForm
 from .models import Product
+from .pricing import update_product
 from .views_catalog import OFF_SHELF, ON_SALE
 
-LOGIN_URL = "/accounts/login/"
 EDITABLE_STATUSES = (ON_SALE, OFF_SHELF)
 
 
@@ -20,6 +21,7 @@ def _seller_products(request):
 
 
 def _product_form(request, product=None):
+    original_price = product.price if product is not None else None
     with override("zh-hans"):
         is_post = request.method == "POST"
         form = ProductForm(
@@ -29,6 +31,11 @@ def _product_form(request, product=None):
         )
         if is_post and form.is_valid():
             proposal = form.save(commit=False)
+            if product is not None and proposal.price != original_price and (
+                product.status != ON_SALE or product.orders.filter(status__in=("PENDING", "CONFIRMED")).exists()
+            ):
+                form.add_error("price", "仅无有效预约的在售商品可以改价。")
+                return render(request, "market/manage/form.html", {"form": form, "editing": True}, status=409)
             if product is None:
                 proposal.seller = request.user
                 proposal.status = ON_SALE
@@ -42,13 +49,19 @@ def _product_form(request, product=None):
             if new_image:
                 image.save(image.name, image.file, save=False)
             try:
-                updated = _seller_products(request).filter(
-                    pk=product.pk, status__in=EDITABLE_STATUSES, updated_at=product.updated_at,
-                ).update(
+                update_product(product.pk, request.user, dict(
                     title=proposal.title, price=proposal.price, category=proposal.category,
-                    campus=proposal.campus, description=proposal.description,
-                    image=image.name or "", updated_at=timezone.now(),
-                )
+                    campus=proposal.campus, description=proposal.description, image=image.name or ""), product.updated_at)
+                updated = True
+            except ValueError:
+                updated = False
+            except OperationalError as exc:
+                if new_image:
+                    image.delete(save=False)
+                if 'locked' not in str(exc).lower() and 'busy' not in str(exc).lower():
+                    raise
+                form.add_error(None, '数据库正忙，本次未保存，请保留输入后重试。')
+                return render(request, 'market/manage/form.html', {'form': form, 'editing': True}, status=409)
             except Exception:
                 if new_image:
                     image.delete(save=False)
@@ -68,13 +81,13 @@ def _product_form(request, product=None):
         }, status=status)
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_http_methods(["GET", "POST"])
 def product_create(request):
     return _product_form(request)
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_safe
 def product_mine(request):
     products = _seller_products(request).select_related("seller").order_by("-created_at", "-id")
@@ -82,7 +95,7 @@ def product_mine(request):
     return render(request, "market/manage/mine.html", {"page_obj": page})
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_http_methods(["GET", "POST"])
 def product_edit(request, pk):
     product = get_object_or_404(_seller_products(request), pk=pk)
@@ -104,13 +117,13 @@ def _change_status(request, pk, previous, target, success):
     return redirect("catalog:product_mine")
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def product_off_shelf(request, pk):
     return _change_status(request, pk, ON_SALE, OFF_SHELF, "商品已下架。")
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def product_relist(request, pk):
     return _change_status(request, pk, OFF_SHELF, ON_SALE, "商品已重新上架。")

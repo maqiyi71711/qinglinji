@@ -87,3 +87,9 @@ class Product(models.Model):
         verbose_name = '商品'
         verbose_name_plural = '商品管理'
         ordering = ['-created_at']
+
+
+class DemoProduct(models.Model):
+    """Stable catalog identity; never inferred from a changed title after adoption."""
+    key = models.SlugField(max_length=64, unique=True)
+    product = models.OneToOneField(Product, on_delete=models.PROTECT, related_name="demo_identity")
