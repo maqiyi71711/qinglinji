@@ -8,11 +8,16 @@
 
 from django.urls import path
 
-from . import views_catalog
+from . import views_catalog, views_manage
 
 app_name = "catalog"
 
 urlpatterns = [
+    path("new/", views_manage.product_create, name="product_create"),
+    path("mine/", views_manage.product_mine, name="product_mine"),
+    path("<int:pk>/edit/", views_manage.product_edit, name="product_edit"),
+    path("<int:pk>/off-shelf/", views_manage.product_off_shelf, name="product_off_shelf"),
+    path("<int:pk>/relist/", views_manage.product_relist, name="product_relist"),
     path("", views_catalog.product_list, name="product_list"),
     path("textbooks/", views_catalog.textbook_list, name="textbook_list"),
     path("<int:pk>/", views_catalog.product_detail, name="product_detail"),

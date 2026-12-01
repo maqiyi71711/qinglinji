@@ -126,7 +126,7 @@ def _render_list(request, category_override=None):
 @require_safe
 def home(request):
     """首页：用真实商品替换原来的静态介绍页。"""
-    active = _active_products()
+    active = _active_products().order_by("-created_at", "-id")
     latest_products = list(active.filter(status=ON_SALE)[:HOME_LATEST_COUNT])
     textbook_products = list(
         active.filter(status=ON_SALE, category=TEXTBOOK_CATEGORY)[:HOME_TEXTBOOK_COUNT]
@@ -135,6 +135,7 @@ def home(request):
     counts = {
         row["category"]: row["total"]
         for row in active.filter(status=ON_SALE)
+        .order_by()
         .values("category")
         .annotate(total=Count("id"))
     }
@@ -152,6 +153,7 @@ def home(request):
             "category_cards": category_cards,
             "categories": Product.CATEGORY_CHOICES,
             "total_on_sale": sum(counts.values()),
+            "campuses": _campus_choices(),
         },
     )
 

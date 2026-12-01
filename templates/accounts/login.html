@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}登录 - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card account-card">
+    <h1>登录青邻集</h1>
+    <p class="product-meta">登录后发布闲置、管理商品或预约面交。</p>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'accounts/_fields.html' %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-primary btn-block" type="submit">登录</button>
+    </form>
+    <p>还没有账号？<a href="{% url 'accounts:register' %}">注册</a></p>
+</section>
+{% endblock %}

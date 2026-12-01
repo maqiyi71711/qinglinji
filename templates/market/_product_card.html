@@ -1,24 +1,27 @@
 <article class="product-card">
-    <a href="{% url 'catalog:product_detail' product.pk %}">
-        {% if product.image %}
-        <img class="product-image" src="{{ product.image.url }}" alt="{{ product.title }}">
-        {% else %}
-        <div class="product-image product-image-placeholder">暂无图片</div>
-        {% endif %}
+    <a class="product-media-link" href="{% url 'catalog:product_detail' product.pk %}" aria-label="查看 {{ product.title }}">
+        {% include 'market/_product_image.html' with lazy=True %}
     </a>
-
     <div class="product-card-body">
-        <h3 class="product-title">
-            <a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a>
-        </h3>
-
-        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }}</p>
-
-        <span class="price">¥{{ product.price }}</span>
-
-        <div class="actions">
+        <h3 class="product-title"><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a></h3>
+        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }} · 卖家 {{ product.seller.username }}</p>
+        <div class="product-summary">
+            <span class="price">¥{{ product.price }}</span>
             {% include 'market/_status_badge.html' %}
-            <a class="btn btn-secondary" href="{% url 'catalog:product_detail' product.pk %}">查看详情</a>
         </div>
+        {% if managing and product.status == 'ON_SALE' or managing and product.status == 'OFF_SHELF' %}
+        <div class="actions">
+            <a class="btn btn-secondary" href="{% url 'catalog:product_edit' product.pk %}">编辑</a>
+            {% if product.status == 'ON_SALE' %}
+            <form method="post" action="{% url 'catalog:product_off_shelf' product.pk %}">
+                {% csrf_token %}<button class="btn btn-secondary" type="submit">下架</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'catalog:product_relist' product.pk %}">
+                {% csrf_token %}<button class="btn btn-primary" type="submit">重新上架</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
 </article>

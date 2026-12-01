@@ -1,36 +1,38 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{% if is_textbook_zone %}教材专区{% else %}全部商品{% endif %} - 青邻集{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'market/catalog.css' %}">{% endblock %}
 
 {% block content %}
+{% url 'catalog:product_list' as market_url %}
+{% url 'catalog:textbook_list' as textbook_url %}
 
-<div class="page-header">
-    <div>
-        <h1>{% if is_textbook_zone %}📚 教材专区{% else %}全部商品{% endif %}</h1>
-        <p class="product-meta">
-            共 {{ result_count }} 件商品
-            {% if filters.q %}· 关键词“{{ filters.q }}”{% endif %}
-            {% if filters.campus %}· 校区：{{ filters.campus }}{% endif %}
-        </p>
-    </div>
+<nav class="catalog-breadcrumb" aria-label="面包屑">
+    <a href="{% url 'home' %}">首页</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% if is_textbook_zone %}教材专区{% else %}全部商品{% endif %}</span>
+</nav>
 
-    <div class="actions">
+<header class="catalog-banner">
+    <div class="catalog-banner-copy">
         {% if is_textbook_zone %}
-        <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">逛全部商品</a>
+        <h1>教材专区</h1>
+        <p>按关键词和校区找二手教材，在校园里就近面交。</p>
         {% else %}
-        <a class="btn btn-secondary" href="{% url 'catalog:textbook_list' %}">教材专区</a>
+        <h1>全部商品</h1>
+        <p>逛逛同学们的二手教材、数码和生活用品。</p>
         {% endif %}
-        <a class="btn btn-secondary" href="{% url 'home' %}">返回首页</a>
     </div>
-</div>
+    <div class="catalog-banner-decoration" aria-hidden="true"></div>
+</header>
 
-<form class="search-bar card"
-      action="{% if is_textbook_zone %}{% url 'catalog:textbook_list' %}{% else %}{% url 'catalog:product_list' %}{% endif %}"
-      method="get" role="search">
-    <div class="form-group">
+<form class="card catalog-filters" action="{% if is_textbook_zone %}{{ textbook_url }}{% else %}{{ market_url }}{% endif %}"
+      method="get" role="search" aria-label="搜索和筛选商品">
+    <div class="form-group catalog-keyword">
         <label for="list-q">关键词</label>
         <input id="list-q" class="form-control" type="search" name="q" maxlength="50"
-               value="{{ filters.q }}" placeholder="商品名称或描述">
+               value="{{ filters.q }}" placeholder="搜商品名称或描述">
     </div>
 
     {% if not is_textbook_zone %}
@@ -64,38 +66,56 @@
         </select>
     </div>
 
-    <button class="btn btn-primary" type="submit">筛选</button>
+    <button class="btn btn-primary catalog-filter-button" type="submit">筛选</button>
 </form>
 
-{% if products %}
-<div class="product-grid">
-    {% for product in products %}
-    {% include 'market/_product_card.html' %}
-    {% endfor %}
-</div>
+<section class="catalog-results" aria-labelledby="catalog-results-title">
+    <div class="catalog-results-header">
+        <div>
+            <h2 id="catalog-results-title">共 {{ result_count }} 件商品</h2>
+            {% if filters.q or filters.campus %}
+            <p class="catalog-applied">
+                {% if filters.q %}<span>关键词 · {{ filters.q }}</span>{% endif %}
+                {% if filters.campus %}<span>校区 · {{ filters.campus }}</span>{% endif %}
+            </p>
+            {% endif %}
+        </div>
+        {% if filters.q or filters.campus or filters.sort != 'newest' or filters.category and not is_textbook_zone %}
+        <a class="catalog-reset" href="{% if is_textbook_zone %}{{ textbook_url }}{% else %}{{ market_url }}{% endif %}">清除筛选条件</a>
+        {% elif is_textbook_zone %}
+        <a class="catalog-reset" href="{{ market_url }}">逛全部商品 <span aria-hidden="true">→</span></a>
+        {% endif %}
+    </div>
 
-{% if page_obj.has_other_pages %}
-<nav class="actions" aria-label="分页导航">
-    {% if page_obj.has_previous %}
-    <a class="btn btn-secondary" href="{% querystring page=page_obj.previous_page_number %}">上一页</a>
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+        {% include 'market/_product_card.html' %}
+        {% endfor %}
+    </div>
+    {% include 'market/_pagination.html' %}
+    {% else %}
+    <div class="empty-state catalog-empty">
+        <span class="catalog-empty-icon" aria-hidden="true"><i></i></span>
+        {% if filters.q or filters.campus or filters.category and not is_textbook_zone %}
+        <h3>没有找到符合条件的商品。</h3>
+        <p>试试更短的关键词，或清除筛选条件后再逛逛。</p>
+        {% elif is_textbook_zone %}
+        <h3>暂时还没有教材上架</h3>
+        <p>有闲置的课本？分享给需要的同学。</p>
+        {% else %}
+        <h3>暂时还没有商品上架</h3>
+        <p>发布一件闲置，让同校的同学发现它。</p>
+        {% endif %}
+        {% if not filters.q and not filters.campus %}
+            {% if not filters.category or is_textbook_zone %}
+                {% url 'accounts:login' as login_url %}
+                {% if login_url or user.is_authenticated %}
+                <a class="btn btn-secondary" href="{% url 'catalog:product_create' %}">发布闲置</a>
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    </div>
     {% endif %}
-
-    <span class="product-meta">第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
-
-    {% if page_obj.has_next %}
-    <a class="btn btn-secondary" href="{% querystring page=page_obj.next_page_number %}">下一页</a>
-    {% endif %}
-</nav>
-{% endif %}
-
-{% else %}
-<div class="empty-state">
-    <p>没有找到符合条件的商品。</p>
-    <p>
-        换个关键词试试，或者
-        <a href="{% if is_textbook_zone %}{% url 'catalog:textbook_list' %}{% else %}{% url 'catalog:product_list' %}{% endif %}">清除筛选条件</a>。
-    </p>
-</div>
-{% endif %}
-
+</section>
 {% endblock %}

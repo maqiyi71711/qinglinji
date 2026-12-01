@@ -1,0 +1,12 @@
+{% if product.image %}
+<img class="product-image" src="{{ product.image.url }}" alt="{{ product.title }}"{% if lazy %} loading="lazy"{% endif %}>
+{% else %}
+<div class="product-image product-image-placeholder">
+    <div>
+        <svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <path d="m7 14 13-6 13 6v14l-13 6-13-6zM7 14l13 6 13-6M20 20v14M13 11l13 6v5"/>
+        </svg>
+        <span>暂无图片</span>
+    </div>
+</div>
+{% endif %}
