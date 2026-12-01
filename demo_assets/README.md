@@ -9,6 +9,8 @@ python manage.py migrate
 python manage.py shell -c "from qa_tests.seed_demo import seed_demo; seed_demo()"
 ```
 
-脚本首次创建演示账号时会提示自设密码。再次运行会保留已有密码、商品状态、订单和已有图片，并补齐演示商品缺少的图片。只有与之前的配套插画字节完全一致的演示图片才会升级为真实照片。原版演示商品的默认简述会升级为包含成色、使用情况及出售原因的课程演示描述。
+脚本首次创建演示账号时会提示自设密码。再次运行会保留已有密码、商品状态、价格、名称、说明、订单、聊天和已有图片，只补齐缺失图片。`market.DemoProduct`用稳定slug绑定商品，改名后仍能识别；首次采纳旧八件目录时，必须唯一匹配演示卖家、原名称、原说明、类别和演示校区，歧义项跳过并报告。不会替换用户图片或旧插画。请先执行新增的`market.0002_demoproduct`迁移。
+
+公开演示库只能在获得部署批准后运行`scripts/init_public_demo.ps1`；它保留独立数据库路径保护并由用户本地交互输入缺失账号密码。不要在实际库上运行本地初始化命令。图片文件摘要、大小、来源与许可另见`manifest.json`；许可适用于对应照片，不能将全部照片重新声明为项目代码许可。来源页面包括CC BY、CC BY-SA、CC0及公有领域声明，须保留逐项署名和同许可要求。本轮抽查Commons耳机/键盘和Rawpixel羽毛球来源声明一致；部分Flickr页面无法独立访问，逐张许可目前依据A提供的来源清单，不能声称全部来源已重新独立核实。
 
 素材随源码分发。初始化脚本通过 Django 存储将 JPEG 写入 `MEDIA_ROOT/products/`，浏览器使用 `Product.image.url`。部署时将 `MEDIA_ROOT` 设为服务进程可写、重启和重新部署后仍保留的目录，并随数据库一起备份。cpolar 应转发同一个网站源站，确保 `MEDIA_URL` 对应路径也能访问。开发时 Django 在 `DEBUG=True` 下提供媒体文件，正式部署需由反向代理或媒体存储提供同一路径。配置公网域名时也请核对 `ALLOWED_HOSTS` 和 HTTPS 表单使用的 `CSRF_TRUSTED_ORIGINS`。本地 `media/` 和 `db.sqlite3` 由 Git 忽略。

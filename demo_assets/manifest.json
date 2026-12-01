@@ -1,0 +1,242 @@
+[
+  {
+    "file": "calculus.jpg",
+    "sha256": "8390561505ef53898f3a0c0eaac96907488d2659a28ff5d09916306bd3d45613",
+    "bytes": 79726,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Grand_Calculus.jpg",
+    "credit": "高等数学教材（calculus.jpg） · Maksimsokolov · CC0 · The Grand Calculus.jpg"
+  },
+  {
+    "file": "linear-algebra.jpg",
+    "sha256": "eefe143e73f15c9ebaeb9c6230a698ba71a362dcf712856e591dcf0ec40a014e",
+    "bytes": 39864,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Alexandre_Augusto_Martins_Rodrigues_-_Algebra_linear_e_geometria_euclidiana.jpg",
+    "credit": "线性代数教材（linear-algebra.jpg） · digitalização · CC0 · Alexandre Augusto Martins Rodrigues - Algebra linear e geometria euclidiana.jpg"
+  },
+  {
+    "file": "college-english.jpg",
+    "sha256": "980553c5ed4b6fa644b66ef9615593b5651f3647d90fdb3a9475f101a8d8f7a3",
+    "bytes": 116334,
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:English_textbook.jpg",
+    "credit": "大学英语教材（college-english.jpg） · Penarc · CC BY-SA 3.0 · English textbook.jpg"
+  },
+  {
+    "file": "python.jpg",
+    "sha256": "ab12c35ea392384e72fa0d1944a21b3df0d079ab3786cb0a186123417b58b74b",
+    "bytes": 152617,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Natural_Language_Processing_with_Python_-_Flickr_-_brewbooks.jpg",
+    "credit": "Python程序设计教材（python.jpg） · brewbooks from near Seattle, USA · CC BY-SA 2.0 · Natural Language Processing with Python - Flickr - brewbooks.jpg"
+  },
+  {
+    "file": "data-structures.jpg",
+    "sha256": "a037d064bdb1eb5a2fc529146727d2b0def1489241009ca70c27d06da3a035a1",
+    "bytes": 150575,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Python_Algorithms_-_Flickr_-_brewbooks.jpg",
+    "credit": "数据结构教材（data-structures.jpg） · brewbooks from near Seattle, USA · CC BY-SA 2.0 · Python Algorithms - Flickr - brewbooks.jpg"
+  },
+  {
+    "file": "physics.jpg",
+    "sha256": "66a09dc969540b33f7dac806f9b23b5bde75ab341aeff387fc85fb72e5523d68",
+    "bytes": 87642,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cornell_syllabuses_for_Physics_112_and_Physics_213_and_Halliday_and_Resnick_textbook_used_by_both.jpg",
+    "credit": "大学物理教材（physics.jpg） · Jonathan Schilling · CC BY-SA 4.0 · Cornell syllabuses for Physics 112 and Physics 213 and Halliday and Resnick textbook used by both.jpg"
+  },
+  {
+    "file": "probability.jpg",
+    "sha256": "f6a99967a8818cc1c7d30b5e180310d989787312602887fa4a2435dd593cac74",
+    "bytes": 69447,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://www.flickr.com/photos/53326337@N00/5601610153",
+    "credit": "概率论与数理统计教材（probability.jpg） · quinn.anya · CC BY-SA 2.0 · Or, Statistics and R for Linguistically-Inclined Dummies"
+  },
+  {
+    "file": "software-engineering.jpg",
+    "sha256": "beb65567862dac155fb5d27681532d80687b6871f5833c70e145aa6ce90291d5",
+    "bytes": 46110,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://www.flickr.com/photos/31797858@N00/3086751588",
+    "credit": "软件工程教材（software-engineering.jpg） · Alexandre Dulaunoy · CC BY-SA 2.0 · The Practice of Programming"
+  },
+  {
+    "file": "bluetooth-earbuds.jpg",
+    "sha256": "4b354777f09152cc3839f32824b6e501cd1cdbb92ace9b7b3f842d57f0462b17",
+    "bytes": 48052,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Simsiz_quloqchin.jpg",
+    "credit": "蓝牙耳机（bluetooth-earbuds.jpg） · Solijon Solayev · CC BY-SA 4.0 · Simsiz quloqchin.jpg"
+  },
+  {
+    "file": "keyboard.jpg",
+    "sha256": "a494802019da23046831a0e041e47f96fabb562ee4144d06114de7d59a20c1e4",
+    "bytes": 60891,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mechanical_keyboard_example.jpg",
+    "credit": "机械键盘（keyboard.jpg） · Thanasis Termitzoglou · CC BY-SA 4.0 · Mechanical keyboard example.jpg"
+  },
+  {
+    "file": "mouse.jpg",
+    "sha256": "15eb49ce0e2aa84ad5c907b3fb60b8875a1fecc93f349e81df2644c76ff73978",
+    "bytes": 103672,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wireless_computer_keyboard_with_mouse_an_USB_receiver.jpg",
+    "credit": "无线鼠标（mouse.jpg） · Andreas Schwarzkopf · CC BY-SA 4.0 · Wireless computer keyboard with mouse an USB receiver.jpg"
+  },
+  {
+    "file": "calculator.jpg",
+    "sha256": "429afefa0998cfc07a176491796778a2b1363f3de3bd6965ea7192035c57412c",
+    "bytes": 56415,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sharp_Scientific_Calculator.jpg",
+    "credit": "科学计算器（calculator.jpg） · Matti Blume · CC BY-SA 2.0 · Sharp Scientific Calculator.jpg"
+  },
+  {
+    "file": "power-bank.jpg",
+    "sha256": "8dcb84c4cbc70b263648b040fec975f4ea37fe42ac7ad691f43660dc272d536a",
+    "bytes": 73990,
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Power_bank.JPG",
+    "credit": "充电宝（power-bank.jpg） · Ilya Plekhanov · CC BY-SA 3.0 · Power bank.JPG"
+  },
+  {
+    "file": "monitor.jpg",
+    "sha256": "e54e0dbc6a16d46a13ac8a671f32b12845436673e4d9acc62a05029209e667b3",
+    "bytes": 34263,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:LG_L194WT-SF_LCD_monitor.jpg",
+    "credit": "显示器（monitor.jpg） · florisla from Mechelen, Belgium · CC BY-SA 2.0 · LG L194WT-SF LCD monitor.jpg"
+  },
+  {
+    "file": "usb-drive.jpg",
+    "sha256": "85a26edba34a45aa2ded13605f42fc5019d50d611d5c45e5567b2d817f046f05",
+    "bytes": 25648,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kingston_Technology_DataTraveler_G4_USB_flash_drive_USB_3.0_32_Gb.jpg",
+    "credit": "U盘（usb-drive.jpg） · Dmitry Makeev · CC BY-SA 4.0 · Kingston Technology DataTraveler G4 USB flash drive USB 3.0 32 Gb.jpg"
+  },
+  {
+    "file": "speaker.jpg",
+    "sha256": "420cf2e71cae62dea31bf9fa5369107ff75d1795adbb31b08c9fa8362b314ae4",
+    "bytes": 71183,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/40644994@N00/28494681635",
+    "credit": "蓝牙音箱（speaker.jpg） · mah_japan · CC BY 2.0 · JBL CHARGE3 という Portable Bluetooth Speaker"
+  },
+  {
+    "file": "desk-lamp.jpg",
+    "sha256": "5df2839f01c629c62e8ab9731c9e7089aa7ef49ca6aefded1ccb47bf6f268383",
+    "bytes": 59307,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Electric_table_lamp.jpg",
+    "credit": "宿舍护眼台灯（desk-lamp.jpg） · Kryesmin · CC0 · Electric table lamp.jpg"
+  },
+  {
+    "file": "storage-box.jpg",
+    "sha256": "6c62df61ada790888bc32ddf20f1cf7361ad6da06b29d19a8a319994515a94f5",
+    "bytes": 107211,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Orange_plastic_storage_container_on_top_of_a_stack.jpg",
+    "credit": "宿舍收纳盒（storage-box.jpg） · Ser Amantio di Nicolao · CC BY-SA 4.0 · Orange plastic storage container on top of a stack.jpg"
+  },
+  {
+    "file": "fan.jpg",
+    "sha256": "0d72998c7a5b8e9dcb8513c35db5a91156521d476e0510a3d86bba1158e3bb42",
+    "bytes": 117497,
+    "license": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Electric_Fan_240x355.jpg",
+    "credit": "小型电风扇（fan.jpg） · Rfc1394(talk) · Public domain · Electric Fan 240x355.jpg"
+  },
+  {
+    "file": "thermos.jpg",
+    "sha256": "ac7dd7b02ce150ca9656a80311082d6579b9be9fca354ee15e0f0b507cb8d5d2",
+    "bytes": 72095,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B5%D1%80%D0%BC%D0%BE%D1%81_(1).jpg",
+    "credit": "保温杯（thermos.jpg） · Schekinov Alexey Victorovich · CC BY-SA 4.0 · Термос (1).jpg"
+  },
+  {
+    "file": "folding-table.jpg",
+    "sha256": "3d1bfd77dcb79c4b175f90acbc2f9a72b2b9b083e3dcc24badf188f6d9bcf1bb",
+    "bytes": 50581,
+    "license": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
+    "source": "https://commons.wikimedia.org/wiki/File:LifetimeTable.jpg",
+    "credit": "折叠桌（folding-table.jpg） · GreenGlass1972 · Public domain · LifetimeTable.jpg"
+  },
+  {
+    "file": "hangers.jpg",
+    "sha256": "a1628ba5415f408d59f6e292a7f6ac6e562e711922cb1903a31038487b5c7442",
+    "bytes": 74380,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Wood_clothes_hanger.png",
+    "credit": "衣架（hangers.jpg） · RL0919 · CC BY-SA 4.0 · Wood clothes hanger.png"
+  },
+  {
+    "file": "umbrella.jpg",
+    "sha256": "f8f1c9dbbe6ba09485a238fc16097a4cf067b02ce13a06aeec116d0ccdcfee6e",
+    "bytes": 28741,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/131260238@N08/16722739971",
+    "credit": "雨伞（umbrella.jpg） · dlg_images · CC BY 2.0 · Red Umbrella"
+  },
+  {
+    "file": "hair-dryer.jpg",
+    "sha256": "263a1b3a4d7d7b37ee2c8395f7eee4606a76dfd584a4a9a7f616e561f8dd2045",
+    "bytes": 32135,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/13521837@N00/3166419172",
+    "credit": "吹风机（hair-dryer.jpg） · Floortje Walraven · CC BY 2.0 · föhn/hairdryer for Snips"
+  },
+  {
+    "file": "bicycle.jpg",
+    "sha256": "ef12b002dd3490d9354a1ee6aa579df416d44c435308e106149703bc40322cc0",
+    "bytes": 244884,
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:California_city_bicycle_side_view.JPG",
+    "credit": "自行车（bicycle.jpg） · User:Javier Carro · CC BY-SA 4.0 · California city bicycle side view.JPG"
+  },
+  {
+    "file": "badminton.jpg",
+    "sha256": "9b5b0651ccdc6f1ea5eb7f8a0c6a1bb476f7a5f49399e39795d0603d14e0708f",
+    "bytes": 99781,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://www.rawpixel.com/image/5914299/image-public-domain-shadow-blue",
+    "credit": "羽毛球拍（badminton.jpg） · see source · CC0 1.0 · Free badminton racket and shuttlecock image"
+  },
+  {
+    "file": "backpack.jpg",
+    "sha256": "8201859224e9227ff7799534da74465108eb69c71104d44225f40747f064baca",
+    "bytes": 33686,
+    "license": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/92167476@N03/9415888389",
+    "credit": "双肩书包（backpack.jpg） · albertoziveri · CC BY 2.0 · Incase Backpacks"
+  },
+  {
+    "file": "tote.jpg",
+    "sha256": "3d111f457fe2ea58d4cd0c8126a540ea992e3967c4c0358bdaee9d1f1c48a219",
+    "bytes": 64607,
+    "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://www.flickr.com/photos/11495326@N00/15659032603",
+    "credit": "校园帆布包（tote.jpg） · Jack at Wikipedia · CC BY-SA 2.0 · Canvas tote bag from Books & Books, Miami, Florida, USA"
+  },
+  {
+    "file": "basketball.jpg",
+    "sha256": "6a2153294139f082d764fcf3d7e083e527c3c8151c725b227880505b0dbb3fa4",
+    "bytes": 47688,
+    "license": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Basketball.png",
+    "credit": "篮球（basketball.jpg） · Reisio · Public domain · Basketball.png"
+  },
+  {
+    "file": "skateboard.jpg",
+    "sha256": "7bd7f1c7f109b96cd56ea1bdabcd5eadf68bcb0e3995befb324e6395eda16731",
+    "bytes": 126421,
+    "license": "https://commons.wikimedia.org/wiki/Commons:Licensing#Public_domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Skateboard-example.jpg",
+    "credit": "滑板（skateboard.jpg） · Halley at English Wikibooks · Public domain · Skateboard-example.jpg"
+  }
+]

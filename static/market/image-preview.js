@@ -1,4 +1,7 @@
+(() => {
 const input = document.querySelector("[data-image-input]");
+if (!input || input.dataset.previewStarted) return;
+input.dataset.previewStarted = 'true';
 const zone = document.querySelector("[data-image-dropzone]");
 const preview = document.querySelector("[data-image-preview]");
 const current = document.querySelector("[data-current-image]");
@@ -83,3 +86,4 @@ zone.addEventListener("drop", (event) => {
     input.files = files;
     show(files[0]);
 });
+})();

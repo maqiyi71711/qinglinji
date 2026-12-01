@@ -81,7 +81,7 @@ img { max-width: 100%; }
 .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-height: 42px; padding: 9px 18px; border: 1px solid transparent;
+    min-height: 44px; padding: 9px 18px; border: 1px solid transparent;
     border-radius: 10px; font: inherit; font-weight: 600; line-height: 1.4;
     text-decoration: none; cursor: pointer; text-align: center;
     transition: background-color .15s, border-color .15s;
@@ -192,6 +192,7 @@ img { max-width: 100%; }
 .brand { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
 .site-nav, .account-nav { gap: 4px 8px; font-size: .9375rem; }
 .site-nav a, .account-nav a, .nav-button {
+    display: inline-flex; align-items: center; min-height: 44px;
     padding: 8px 12px;
     border-radius: 9px;
 }

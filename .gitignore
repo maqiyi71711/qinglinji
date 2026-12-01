@@ -31,5 +31,7 @@ Thumbs.db
 .coverage
 htmlcov/
 handoff_local/
+private_backups/
+*.dpapi
 db.sqlite3-wal
 db.sqlite3-shm
