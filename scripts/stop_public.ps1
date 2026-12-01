@@ -10,7 +10,8 @@ if (Test-Path -LiteralPath $pidFile) {
     if ($process) {
         if ($process.Name -ne 'python.exe' -or $process.CommandLine -notmatch 'scripts[\\/]serve_public\.py') { throw 'PID does not identify this public server; nothing stopped.' }
         $expectedPython=Join-Path $projectRoot '.venv\Scripts\python.exe'
-        if ($process.ExecutablePath -ne $expectedPython) { throw 'Python executable does not match this project.' }
+        $basePython=& $expectedPython -c 'import sys; print(sys._base_executable)'
+        if ($process.ExecutablePath -notin @($expectedPython,$basePython) -or $process.CommandLine -notlike ('*"' + $expectedPython + '" scripts/serve_public.py*')) { throw 'Python command line does not match this project.' }
         Stop-Process -Id $serverPid
         Write-Host 'Public Waitress stopped. Requests through its tunnel can no longer reach the application.'
     }

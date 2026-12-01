@@ -2,6 +2,10 @@
 
 ## 当前局域网与公网演示开发（2026-12-01）
 
+最新部署：用户已批准并启用单一cpolar HTTPS-only网站隧道，Waitress现保持在127.0.0.1:8088运行；真实来源在本机`handoff_local/public_demo/origin.txt`，已通过真实HTTPS交易与门禁检查。三个演示账号、八件商品已初始化核验。
+双击`scripts/start_public.bat`复用保存来源启动；运行中无需重复启动。邀请口令仅在本机运行`scripts/show_public_invitation.ps1`查看。随机域名变化时用`-PublicOrigin`重新配置。首次创建和安全控制的完整步骤见公网说明。
+公网三独立HTTP客户端短时10秒轮询通过；尚无三台真实设备跨网络结果。下文原“尚未开放”是此前阶段状态，以本段及最新验收增量为准。
+
 基线main `ed9261a`，本地分支 `feature/lan-mobile`，局域网检查点 `d0d9718`。原有94项测试保留，新增公网/同步14项，当前全量108项通过。
 
 - 局域网：双击 `scripts/start_lan.bat` 或运行 `powershell -NoProfile -File scripts/start_lan.ps1`，使用终端显示的当前IP地址；默认4秒自动同步。

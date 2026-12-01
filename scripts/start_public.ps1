@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory=$true)][string]$PublicOrigin,
+    [string]$PublicOrigin,
     [ValidateRange(1024,65535)][int]$Port=8088,
     [switch]$CheckOnly,
     [switch]$InitializeDemo
@@ -10,6 +10,9 @@ $projectRoot=Split-Path -Parent $PSScriptRoot
 $pythonPath=Join-Path $projectRoot '.venv\Scripts\python.exe'
 $privateRoot=Join-Path $projectRoot 'handoff_local\public_demo'
 $privateConfig=Join-Path $privateRoot 'runtime.json'
+$originFile=Join-Path $privateRoot 'origin.txt'
+if (-not $PublicOrigin -and (Test-Path -LiteralPath $originFile)) { $PublicOrigin=(Get-Content -LiteralPath $originFile -Raw).Trim() }
+if (-not $PublicOrigin) { $PublicOrigin=Read-Host 'Enter the current exact HTTPS public origin shown by cpolar' }
 if (-not (Test-Path -LiteralPath $pythonPath)) { throw 'Missing project virtual environment.' }
 $cpolarService=Get-CimInstance Win32_Service -Filter "Name='cpolar'" -ErrorAction SilentlyContinue
 if (-not $cpolarService) { throw 'Installed cpolar service not found. Do not reinstall; inspect the existing installation.' }
@@ -42,6 +45,7 @@ Push-Location $projectRoot
 try {
     $env:DJANGO_SETTINGS_MODULE='config.public_settings'
     $env:QINGLINJI_PUBLIC_ORIGIN=$origin.GetLeftPart([UriPartial]::Authority)
+    Set-Content -LiteralPath $originFile -Value $env:QINGLINJI_PUBLIC_ORIGIN -Encoding UTF8
     $secretCredential=New-Object System.Management.Automation.PSCredential('secret',($saved.secret | ConvertTo-SecureString))
     $env:QINGLINJI_PUBLIC_SECRET=$secretCredential.GetNetworkCredential().Password
     $env:QINGLINJI_DEMO_PASSWORD=$credential.GetNetworkCredential().Password
