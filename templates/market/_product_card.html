@@ -11,6 +11,7 @@
         </div>
         {% if managing and product.status == 'ON_SALE' or managing and product.status == 'OFF_SHELF' %}
         <div class="actions">
+            {% if product.status == 'ON_SALE' %}<a class="btn btn-secondary" href="{% url 'catalog:product_price' product.pk %}">修改价格</a>{% endif %}
             <a class="btn btn-secondary" href="{% url 'catalog:product_edit' product.pk %}">编辑</a>
             {% if product.status == 'ON_SALE' %}
             <form method="post" action="{% url 'catalog:product_off_shelf' product.pk %}">

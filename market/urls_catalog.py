@@ -9,10 +9,12 @@
 from django.urls import path
 
 from . import views_catalog, views_manage
+from .views_price import price_edit
 
 app_name = "catalog"
 
 urlpatterns = [
+    path("<int:pk>/price/", price_edit, name="product_price"),
     path("new/", views_manage.product_create, name="product_create"),
     path("mine/", views_manage.product_mine, name="product_mine"),
     path("<int:pk>/edit/", views_manage.product_edit, name="product_edit"),

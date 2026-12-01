@@ -32,6 +32,8 @@
                 {% elif user.is_authenticated %}<span class="nav-slogan" title="订单功能接入后开放">我的订单 · 待开放</span>{% endif %}
                 {% if login_url %}
                     {% if user.is_authenticated %}
+                    {% url 'chat:inbox' as chat_inbox_url %}{% url 'chat:badge' as chat_badge_url %}
+                    {% if chat_inbox_url %}<a href="{{ chat_inbox_url }}">消息中心 <span data-unread-count data-url="{{ chat_badge_url }}" data-interval="{{ chat_poll_interval }}">{% if chat_unread %}{{ chat_unread }}{% endif %}</span></a>{% endif %}
                     <a href="{% url 'accounts:profile' %}">个人中心</a>
                     <form method="post" action="{% url 'accounts:logout' %}">
                         {% csrf_token %}
@@ -58,5 +60,6 @@
     </footer>
     {% block extra_js %}{% endblock %}
     {% if sync_url %}<script src="{% static 'sync/live.js' %}" defer></script>{% endif %}
+    {% if user.is_authenticated %}<script src="{% static 'chat/badge.js' %}" defer></script>{% endif %}
 </body>
 </html>

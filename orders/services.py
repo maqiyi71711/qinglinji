@@ -13,14 +13,19 @@ class TradeConflict(Exception):
 
 
 def reserve(product_id, buyer, data):
+    data = data.copy()
+    expected_price = data.pop("_expected_price", None)
     with transaction.atomic():
         # First SQL is a conditional write. Read the price only after claiming
         # the product, so a concurrent seller edit cannot create a stale snapshot.
-        claimed = Product.objects.filter(pk=product_id, status="ON_SALE").exclude(
+        available = Product.objects.filter(pk=product_id, status="ON_SALE")
+        if expected_price is not None:
+            available = available.filter(price=expected_price)
+        claimed = available.exclude(
             seller=buyer,
         ).update(status="RESERVED", updated_at=timezone.now())
         if claimed != 1:
-            raise TradeConflict("商品已被预订、已售出、已下架，或属于你本人。请刷新后重试。")
+            raise TradeConflict("商品价格或状态已变化，请核对最新价格后重新确认预约。")
         product = Product.objects.get(pk=product_id)
         if Order.objects.filter(product=product, status__in=ACTIVE).exists():
             raise TradeConflict("此商品已有进行中的订单，不能重复预约。")
