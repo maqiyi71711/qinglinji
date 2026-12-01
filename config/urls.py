@@ -14,11 +14,9 @@ urlpatterns = [
     # 用户模块
     path("accounts/", include("accounts.urls")),
 
-    # 商品模块
-    path("products/", include("market.urls")),
-
-    # 兼容原商品路由命名
+    # A 的真实路由优先；market 命名空间保留共享接口别名。
     path("products/", include("market.urls_catalog")),
+    path("products/", include("market.urls")),
 
     # 订单模块
     path("orders/", include("orders.urls")),

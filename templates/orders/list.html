@@ -1,0 +1,29 @@
+{% extends 'orders/base.html' %}
+{% block title %}订单中心 - 青邻集{% endblock %}
+{% block order_content %}
+<div class="page-header"><div><p class="product-meta">每一次流转，都让闲置更有价值</p><h1>订单中心</h1></div><a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">继续逛逛</a></div>
+<nav class="actions order-tabs" aria-label="订单分类">
+    <a class="btn {% if tab == 'buying' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=buying" {% if tab == 'buying' %}aria-current="page"{% endif %}>我买到的</a>
+    <a class="btn {% if tab == 'selling' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=selling" {% if tab == 'selling' %}aria-current="page"{% endif %}>我卖出的</a>
+</nav>
+<div class="order-list">
+{% for order in page_obj %}
+<article class="order-card">
+    <div class="order-card-top"><p class="product-meta">订单 #{{ order.pk }} · {{ order.created_at|date:'Y-m-d H:i' }}</p><span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span></div>
+    <div class="order-overview">
+        {% if order.product.image %}<img class="order-thumb" src="{{ order.product.image.url }}" alt="{{ order.product.title }}">{% else %}<div class="order-thumb image-empty">暂无图片</div>{% endif %}
+        <div><h2><a href="{% url 'orders:detail' id=order.pk %}">{{ order.product.title }}</a></h2>
+        <p>买家 {{ order.buyer.username }} · 卖家 {{ order.product.seller.username }}</p>
+        <p class="product-meta">{{ order.meetup_location }} · {{ order.meetup_time|date:'Y-m-d H:i' }}（北京时间）</p></div><p class="price">¥{{ order.total_price }}</p>
+    </div>
+    <a href="{% url 'orders:detail' id=order.pk %}">查看订单详情 →</a>
+    {% include 'orders/_actions.html' %}
+</article>
+{% empty %}<div class="empty-state"><h2>还没有相关订单</h2><p>找到心仪的闲置，预约一次校园面交吧。</p><a href="{% url 'catalog:product_list' %}">浏览商品</a></div>{% endfor %}
+</div>
+{% if page_obj.paginator.num_pages > 1 %}<nav class="actions pagination" aria-label="订单分页">
+{% if page_obj.has_previous %}<a class="btn btn-secondary" href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}">上一页</a>{% endif %}
+<span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+{% if page_obj.has_next %}<a class="btn btn-secondary" href="?tab={{ tab }}&page={{ page_obj.next_page_number }}">下一页</a>{% endif %}
+</nav>{% endif %}
+{% endblock %}
