@@ -1,0 +1,29 @@
+{% extends 'orders/base.html' %}
+{% block title %}订单 #{{ order.pk }} - 青邻集{% endblock %}
+{% block order_content %}
+<div class="page-header"><div><p class="product-meta">订单 #{{ order.pk }}</p><h1>面交预约详情</h1></div><a href="{% url 'orders:list' %}">返回订单中心</a></div>
+<section class="card order-status-panel">
+<span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span>
+{% if order.status == 'CANCELLED' %}<h2>本次预约已取消</h2><p>此订单已结束。商品当前是否可预约，以商品详情页为准。</p>
+{% else %}
+<ol class="trade-progress" aria-label="交易进度">
+<li class="done">提交预约</li><li {% if order.status != 'PENDING' %}class="done"{% else %}aria-current="step"{% endif %}>卖家确认</li><li {% if order.status == 'COMPLETED' %}class="done"{% elif order.status == 'CONFIRMED' %}aria-current="step"{% endif %}>面交与买家完成</li>
+</ol>
+{% if order.status == 'PENDING' %}<p>等待卖家确认地点与时间，买卖双方均可取消预约。</p>{% elif order.status == 'CONFIRMED' %}<p>卖家已确认，请按时面交。买家收到并核验物品后，点击确认交易完成。</p>{% else %}<p>交易已完成，感谢你让闲置再次发挥价值。</p>{% endif %}
+{% endif %}
+{% include 'orders/_actions.html' %}
+</section>
+<div class="booking-grid order-detail-grid">
+<section class="card"><h2>商品与金额</h2>
+<div class="order-overview">
+{% if order.product.image %}<img class="order-thumb" src="{{ order.product.image.url }}" alt="{{ order.product.title }}">{% else %}<div class="order-thumb image-empty">暂无图片</div>{% endif %}
+<div><h3><a href="{% url 'catalog:product_detail' order.product.pk %}">{{ order.product.title }}</a></h3><p class="price">¥{{ order.total_price }}</p></div></div>
+<p class="product-meta">金额为预约时的价格快照。</p>
+</section>
+<section class="card"><h2>面交信息</h2><dl class="order-facts">
+<dt>买家</dt><dd>{{ order.buyer.username }}</dd><dt>卖家</dt><dd>{{ order.product.seller.username }}</dd>
+<dt>面交地点</dt><dd>{{ order.meetup_location }}</dd><dt>面交时间</dt><dd>{{ order.meetup_time|date:'Y-m-d H:i' }}（北京时间）</dd>
+<dt>买家备注</dt><dd>{{ order.remark|default:'无'|linebreaksbr }}</dd>
+<dt>创建时间</dt><dd>{{ order.created_at|date:'Y-m-d H:i' }}</dd><dt>更新时间</dt><dd>{{ order.updated_at|date:'Y-m-d H:i' }}</dd>
+</dl></section></div>
+{% endblock %}

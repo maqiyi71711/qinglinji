@@ -10,7 +10,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import path, reverse
 from PIL import Image
 
-from accounts.local_urls import urlpatterns as local_patterns
+from qa_tests.urls_without_orders import urlpatterns as local_patterns
 
 from .forms import MAX_IMAGE_BYTES, ProductForm
 from .models import Product
@@ -29,7 +29,7 @@ urlpatterns = [
 ]
 
 
-@override_settings(ROOT_URLCONF="accounts.local_urls")
+@override_settings(ROOT_URLCONF="qa_tests.urls_without_orders")
 class ProductManagementTests(TestCase):
     @classmethod
     def setUpTestData(cls):
