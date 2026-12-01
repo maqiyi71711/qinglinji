@@ -1,16 +1,16 @@
 /* 青邻集公共样式：保留原首页类名，新增可复用组件。 */
 :root {
-    --primary: #23795c;
-    --primary-hover: #195e46;
-    --primary-light: #e6f4ed;
-    --bg: #f6f8f7;
+    --primary: #24674f;
+    --primary-hover: #164c3a;
+    --primary-light: #e6f1e8;
+    --bg: #f7f8f4;
     --surface: #ffffff;
-    --text: #26352f;
-    --muted: #60736a;
-    --border: #dce5df;
+    --text: #20342b;
+    --muted: #52695e;
+    --border: #dce5da;
     --danger: #b83c42;
-    --radius: 12px;
-    --shadow: 0 4px 18px rgba(38, 53, 47, .05);
+    --radius: 16px;
+    --shadow: 0 6px 24px rgba(38, 53, 47, .035);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -36,7 +36,7 @@ img { max-width: 100%; }
 /* 1. 公共页面布局 */
 .navbar { background: var(--surface); border-bottom: 1px solid var(--border); }
 .nav-inner {
-    max-width: 1100px; margin: auto; padding: 18px 24px;
+    max-width: 1180px; margin: auto; padding: 13px 24px;
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 12px;
 }
@@ -45,7 +45,7 @@ img { max-width: 100%; }
 .nav-links { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
 .nav-links a { text-decoration: none; font-weight: 500; }
 .nav-links a:hover { text-decoration: underline; }
-.container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 30px 24px 48px; flex: 1; }
+.container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 30px 24px 48px; flex: 1; }
 .footer { text-align: center; color: var(--muted); padding: 24px; font-size: 14px; }
 
 /* 2. 首页：保持原有结构，静态标签不伪装成可点击按钮 */
@@ -82,13 +82,13 @@ img { max-width: 100%; }
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 42px; padding: 9px 18px; border: 1px solid transparent;
-    border-radius: 8px; font: inherit; font-weight: 500; line-height: 1.4;
+    border-radius: 10px; font: inherit; font-weight: 600; line-height: 1.4;
     text-decoration: none; cursor: pointer; text-align: center;
     transition: background-color .15s, border-color .15s;
 }
 .btn-primary { background: var(--primary); color: white; }
 .btn-primary:hover { background: var(--primary-hover); color: white; }
-.btn-secondary { background: white; color: var(--primary); border-color: var(--primary); }
+.btn-secondary { background: white; color: var(--primary); border-color: #c8d9ce; }
 .btn-secondary:hover { background: var(--primary-light); }
 .btn-danger { background: var(--danger); color: white; }
 .btn-danger:hover { background: #963037; }
@@ -190,17 +190,32 @@ img { max-width: 100%; }
 
 /* 青邻集导航、首页和卖家页面 */
 .brand { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
-.site-nav, .account-nav { gap: 6px 16px; font-size: 14px; }
+.site-nav, .account-nav { gap: 4px 8px; font-size: .9375rem; }
+.site-nav a, .account-nav a, .nav-button {
+    padding: 8px 12px;
+    border-radius: 9px;
+}
+.site-nav a, .account-nav a { color: var(--text); font-weight: 600; }
+.site-nav a:hover, .account-nav a:hover, .nav-button:hover {
+    background: var(--primary-light);
+    text-decoration: none;
+}
+.site-nav a[aria-current] { background: var(--primary-light); color: var(--primary-hover); }
+.site-nav .nav-publish, .site-nav .nav-publish[aria-current] {
+    margin-inline-start: 4px;
+    background: var(--primary);
+    color: white;
+}
+.site-nav .nav-publish:hover { background: var(--primary-hover); }
 .nav-links form, .product-card form { margin: 0; }
 .nav-button {
-    padding: 0; border: 0; background: none; color: var(--primary);
+    border: 0; background: none; color: var(--text);
     font: inherit; cursor: pointer;
 }
-.nav-button:hover { text-decoration: underline; }
 .nav-links .nav-register {
-    background: var(--primary-light); border-radius: 8px; padding: 6px 12px;
+    background: var(--primary-light); color: var(--primary-hover);
 }
-.footer { background: var(--surface); border-top: 1px solid var(--border); }
+.footer { background: #eff3ec; border-top: 1px solid var(--border); }
 .footer strong { color: var(--primary); margin-right: 8px; }
 .market-hero {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .65fr);
@@ -239,7 +254,7 @@ img { max-width: 100%; }
 .detail-info .price { font-size: 29px; }
 .product-description { margin: 0 0 24px; }
 .pagination { margin-top: 22px; justify-content: center; }
-.account-card { border-top: 4px solid var(--primary); }
+.account-card { box-shadow: 0 8px 32px rgba(38, 53, 47, .055); }
 .account-card h1 { margin: 0 0 12px; }
 .account-card form { margin-top: 18px; }
 .form-group [aria-invalid=true] { border-color: var(--danger); }
@@ -256,6 +271,8 @@ img { max-width: 100%; }
 
 @media (max-width: 700px) {
     .site-nav { order: 3; width: 100%; }
+    .site-nav a, .account-nav a, .nav-button { padding: 8px 9px; }
+    .site-nav .nav-publish { margin-inline-start: 0; }
     .market-hero { grid-template-columns: minmax(0, 1fr); }
     .hero-art { display: none; }
     .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

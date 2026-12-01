@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}青邻集{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=storefront-1">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -19,12 +19,12 @@
                 青邻集
             </a>
             <nav class="nav-links site-nav" aria-label="主导航">
-                <a href="{% url 'home' %}">首页</a>
-                <a href="{% url 'catalog:product_list' %}">全部商品</a>
-                <a href="{% url 'catalog:textbook_list' %}">教材专区</a>
+                <a href="{% url 'home' %}"{% if request.resolver_match.view_name == 'home' %} aria-current="page"{% endif %}>首页</a>
+                <a href="{% url 'catalog:product_list' %}"{% if request.resolver_match.view_name == 'catalog:product_list' and not is_textbook_zone %} aria-current="page"{% endif %}>全部商品</a>
+                <a href="{% url 'catalog:textbook_list' %}"{% if is_textbook_zone %} aria-current="page"{% endif %}>教材专区</a>
                 {% url 'accounts:login' as login_url %}
                 {% url 'catalog:product_create' as create_url %}
-                {% if login_url or user.is_authenticated %}<a href="{{ create_url }}">发布闲置</a>{% endif %}
+                {% if login_url or user.is_authenticated %}<a class="nav-publish" href="{{ create_url }}"{% if request.resolver_match.view_name == 'catalog:product_create' %} aria-current="page"{% endif %}>发布闲置</a>{% endif %}
             </nav>
             <div class="nav-links account-nav">
                 {% order_url 'list' as order_list %}
