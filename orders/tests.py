@@ -13,6 +13,7 @@ from django.utils import timezone
 from market.models import Product
 from .models import Order
 from .services import TradeConflict, reserve
+from .quotes import price_quote
 
 
 class OrderTests(TestCase):
@@ -30,7 +31,8 @@ class OrderTests(TestCase):
         self.create_url = reverse("orders:create", kwargs={"product_id": self.product.pk})
 
     def data(self, **extra):
-        return {"meetup_location": "图书馆门口", "meetup_time": timezone.localtime(
+        self.product.refresh_from_db()
+        return {"price_quote": price_quote(self.product), "meetup_location": "图书馆门口", "meetup_time": timezone.localtime(
             timezone.now() + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M"), "remark": "谢谢", **extra}
 
     def book(self):
@@ -70,7 +72,10 @@ class OrderTests(TestCase):
             return reserve(product_id, buyer, data)
 
         with patch("orders.views.reserve", side_effect=edited_before_claim):
-            order = self.book()
+            response = self.client.post(self.create_url, self.data())
+            self.assertEqual(response.status_code, 409)
+            self.assertFalse(Order.objects.exists())
+        order = self.book()
         self.assertEqual(order.total_price, Decimal("27.00"))
 
     def test_self_purchase_is_refused_for_get_and_post(self):

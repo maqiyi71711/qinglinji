@@ -12,6 +12,7 @@ from PIL import Image
 
 from market.models import Product
 from orders.models import Order
+from orders.quotes import price_quote
 
 
 class IntegratedFlowTests(TestCase):
@@ -50,6 +51,7 @@ class IntegratedFlowTests(TestCase):
         self.assertContains(buyer.get(reverse("market:detail", kwargs={"id": product.pk})), f'href="{create_url}"')
         self.assertContains(buyer.get(create_url), "填写面交安排")
         response = buyer.post(create_url, {
+            "price_quote": price_quote(product),
             "meetup_location": "图书馆门口", "meetup_time": timezone.localtime(
                 timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"), "remark": "下课后见",
         })

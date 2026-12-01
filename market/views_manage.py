@@ -2,6 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponse
+from django.db.models import Q
+from orders.models import Order
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import override
@@ -19,6 +21,7 @@ def _seller_products(request):
 
 
 def _product_form(request, product=None):
+    original_price = product.price if product is not None else None
     with override("zh-hans"):
         is_post = request.method == "POST"
         form = ProductForm(
@@ -28,6 +31,11 @@ def _product_form(request, product=None):
         )
         if is_post and form.is_valid():
             proposal = form.save(commit=False)
+            if product is not None and proposal.price != original_price and (
+                product.status != ON_SALE or product.orders.filter(status__in=("PENDING", "CONFIRMED")).exists()
+            ):
+                form.add_error("price", "仅无有效预约的在售商品可以改价。")
+                return render(request, "market/manage/form.html", {"form": form, "editing": True}, status=409)
             if product is None:
                 proposal.seller = request.user
                 proposal.status = ON_SALE
@@ -43,6 +51,8 @@ def _product_form(request, product=None):
             try:
                 updated = _seller_products(request).filter(
                     pk=product.pk, status__in=EDITABLE_STATUSES, updated_at=product.updated_at,
+                ).exclude(pk__in=Order.objects.filter(status__in=("PENDING", "CONFIRMED")).values("product_id")).filter(
+                    Q(price=proposal.price) | Q(status=ON_SALE),
                 ).update(
                     title=proposal.title, price=proposal.price, category=proposal.category,
                     campus=proposal.campus, description=proposal.description,

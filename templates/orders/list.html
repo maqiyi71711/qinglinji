@@ -6,12 +6,13 @@
     <a class="btn {% if tab == 'buying' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=buying" {% if tab == 'buying' %}aria-current="page"{% endif %}>我买到的</a>
     <a class="btn {% if tab == 'selling' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=selling" {% if tab == 'selling' %}aria-current="page"{% endif %}>我卖出的</a>
 </nav>
+<div data-sync-region>
 <div class="order-list">
 {% for order in page_obj %}
 <article class="order-card">
     <div class="order-card-top"><p class="product-meta">订单 #{{ order.pk }} · {{ order.created_at|date:'Y-m-d H:i' }}</p><span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span></div>
     <div class="order-overview">
-        {% if order.product.image %}<img class="order-thumb" src="{{ order.product.image.url }}" alt="{{ order.product.title }}">{% else %}<div class="order-thumb image-empty">暂无图片</div>{% endif %}
+        {% if order.product.image %}<img class="order-thumb" src="{{ order.product.image.url }}?w=480" alt="{{ order.product.title }}" loading="lazy" decoding="async">{% else %}<div class="order-thumb image-empty">暂无图片</div>{% endif %}
         <div><h2><a href="{% url 'orders:detail' id=order.pk %}">{{ order.product.title }}</a></h2>
         <p>买家 {{ order.buyer.username }} · 卖家 {{ order.product.seller.username }}</p>
         <p class="product-meta">{{ order.meetup_location }} · {{ order.meetup_time|date:'Y-m-d H:i' }}（北京时间）</p></div><p class="price">¥{{ order.total_price }}</p>
@@ -26,4 +27,5 @@
 <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
 {% if page_obj.has_next %}<a class="btn btn-secondary" href="?tab={{ tab }}&page={{ page_obj.next_page_number }}">下一页</a>{% endif %}
 </nav>{% endif %}
+</div>
 {% endblock %}

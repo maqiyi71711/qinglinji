@@ -28,8 +28,14 @@ def ensure_local_database():
         raise RuntimeError("仅允许在本地 DEBUG SQLite 开发数据库中初始化。")
 
 
-def seed_demo():
-    ensure_local_database()
+def seed_demo(public=False):
+    if public:
+        database = settings.DATABASES["default"]
+        root = Path(settings.BASE_DIR) / "handoff_local" / "public_demo"
+        if settings.DEBUG or database["ENGINE"] != "django.db.backends.sqlite3" or Path(database["NAME"]).resolve() != (root / "db.sqlite3").resolve():
+            raise RuntimeError("公网演示初始化仅允许独立 public_demo 数据库。")
+    else:
+        ensure_local_database()
     assets = Path(settings.BASE_DIR) / "demo_assets" / "products"
     legacy_hashes = json.loads(
         (assets.parent / "legacy_illustration_hashes.json").read_text(encoding="utf-8")
@@ -37,6 +43,7 @@ def seed_demo():
     for slug, *_ in PRODUCTS:
         if not (assets / f"{slug}.jpg").is_file():
             raise FileNotFoundError(f"缺少演示图片 {slug}.jpg")
+
 
     User = get_user_model()
     names = ("seller_demo", "buyer_demo", "buyer_test")

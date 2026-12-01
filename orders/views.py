@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError
 from django.db.models import Q
@@ -10,6 +11,7 @@ from market.models import Product
 from .forms import ReservationForm
 from .models import Order
 from .services import TradeConflict, reserve, transition
+from .quotes import price_quote, quote_price
 
 
 def related_orders(user):
@@ -39,7 +41,13 @@ def create(request, product_id):
         status = 409
     elif request.method == "POST" and form.is_valid():
         try:
-            order = reserve(product.pk, request.user, form.cleaned_data)
+            expected_price = quote_price(request.POST.get("price_quote", ""), product.pk)
+            if expected_price != product.price:
+                raise TradeConflict("商品价格已变化，请核对下方最新价格，再次点击提交预约以确认。")
+            order = reserve(product.pk, request.user, {**form.cleaned_data, "_expected_price": expected_price})
+        except (signing.BadSignature, KeyError, TypeError, ValueError):
+            form.add_error(None, "价格确认已失效，请核对最新价格后重新提交预约。")
+            status = 409
         except TradeConflict as exc:
             form.add_error(None, str(exc))
             status = 409
@@ -49,8 +57,9 @@ def create(request, product_id):
         else:
             messages.success(request, "预约成功，请等待卖家确认面交。")
             return redirect("orders:detail", id=order.pk)
+    product.refresh_from_db()
     return render(request, "orders/create.html", {
-        "product": product, "form": form, "unavailable": unavailable,
+        "product": product, "form": form, "unavailable": unavailable, "price_quote": price_quote(product),
     }, status=status)
 
 

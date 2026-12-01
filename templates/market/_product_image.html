@@ -1,5 +1,5 @@
 {% if product.image %}
-<img class="product-image" src="{{ product.image.url }}" alt="{{ product.title }}"{% if lazy %} loading="lazy"{% endif %}>
+<img class="product-image" src="{{ product.image.url }}{% if lazy %}?w=480{% endif %}" alt="{{ product.title }}" decoding="async"{% if lazy %} loading="lazy"{% endif %}>
 {% else %}
 <div class="product-image product-image-placeholder">
     <div>

@@ -2,6 +2,7 @@
 {% block title %}订单 #{{ order.pk }} - 青邻集{% endblock %}
 {% block order_content %}
 <div class="page-header"><div><p class="product-meta">订单 #{{ order.pk }}</p><h1>面交预约详情</h1></div><a href="{% url 'orders:list' %}">返回订单中心</a></div>
+<div data-sync-region>
 <section class="card order-status-panel">
 <span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span>
 {% if order.status == 'CANCELLED' %}<h2>本次预约已取消</h2><p>此订单已结束。商品当前是否可预约，以商品详情页为准。</p>
@@ -26,4 +27,5 @@
 <dt>买家备注</dt><dd>{{ order.remark|default:'无'|linebreaksbr }}</dd>
 <dt>创建时间</dt><dd>{{ order.created_at|date:'Y-m-d H:i' }}</dd><dt>更新时间</dt><dd>{{ order.updated_at|date:'Y-m-d H:i' }}</dd>
 </dl></section></div>
+</div>
 {% endblock %}
