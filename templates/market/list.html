@@ -109,10 +109,7 @@
         {% endif %}
         {% if not filters.q and not filters.campus %}
             {% if not filters.category or is_textbook_zone %}
-                {% url 'accounts:login' as login_url %}
-                {% if login_url or user.is_authenticated %}
                 <a class="btn btn-secondary" href="{% url 'catalog:product_create' %}">发布闲置</a>
-                {% endif %}
             {% endif %}
         {% endif %}
     </div>

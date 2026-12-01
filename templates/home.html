@@ -9,10 +9,7 @@
         <h1>让闲置遇见<br>校园里的新主人</h1>
         <p>淘二手教材、数码和生活用品，约在校内见面，把好物继续用下去。</p>
         <div class="hero-actions">
-            {% url 'accounts:login' as login_url %}
-            {% if login_url or user.is_authenticated %}
             <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
-            {% endif %}
             <a class="btn btn-secondary" href="{% url 'catalog:textbook_list' %}">逛教材专区</a>
         </div>
     </div>
@@ -51,17 +48,6 @@
 </form>
 
 <section class="features">
-    <h2>按分类逛逛</h2>
-    <div class="category-grid">
-        {% for card in category_cards %}
-        <a class="feature-card category-link" href="{% url 'catalog:product_list' %}?category={{ card.code }}">
-            <strong>{{ card.label }}</strong><span>{{ card.count }} 件在售</span>
-        </a>
-        {% endfor %}
-    </div>
-</section>
-
-<section class="features">
     <div class="page-header">
         <div><h2>最新上架</h2><p class="product-meta">当前有 {{ total_on_sale }} 件商品在售</p></div>
         <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">查看全部商品</a>
@@ -73,6 +59,17 @@
     {% else %}
     <div class="empty-state">还没有在售商品，等第一位同学发布闲置。</div>
     {% endif %}
+</section>
+
+<section class="features">
+    <h2>按分类逛逛</h2>
+    <div class="category-grid">
+        {% for card in category_cards %}
+        <a class="feature-card category-link" href="{% url 'catalog:product_list' %}?category={{ card.code }}">
+            <strong>{{ card.label }}</strong><span>{{ card.count }} 件在售</span>
+        </a>
+        {% endfor %}
+    </div>
 </section>
 
 {% if textbook_products %}

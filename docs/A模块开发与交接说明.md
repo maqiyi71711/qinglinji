@@ -2,14 +2,15 @@
 
 ## 本地启动
 
-本机使用仓库内的 `.venv/Scripts/python.exe`，Python 版本为 3.13.7。以下命令在 `D:\qinglinji` 下执行。
+在项目根目录激活已安装依赖的虚拟环境。本机项目目录为 `D:\qinglinji`，使用 Python 3.13.7。
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py migrate --settings=accounts.local_settings
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8001 --settings=accounts.local_settings
+.\.venv\Scripts\Activate.ps1
+python manage.py migrate
+python manage.py runserver
 ```
 
-打开 [本地青邻集](http://127.0.0.1:8001/)。若 8000 空闲，也可把命令中的 8001 改为 8000。临时本地设置继承项目数据库、静态文件及开发媒体配置，并挂载账户路由，启用简体中文和上海时区。团队集成后可使用普通 `manage.py runserver`。
+打开 [本地青邻集](http://127.0.0.1:8000/)。
 
 ## 页面和操作
 
@@ -36,27 +37,14 @@
 ## 演示数据
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py shell --settings=accounts.local_settings -c "from qa_tests.seed_demo import seed_demo; seed_demo()"
+python manage.py shell -c "from qa_tests.seed_demo import seed_demo; seed_demo()"
 ```
 
-已有同名用户、密码、商品和状态会被保留。首次创建演示用户时，根据终端提示设置密码。脚本提供 `seller_demo`、`buyer_demo`、`buyer_test` 和 8 件演示商品。图片上传可通过卖家发布页面演示。
+已有同名用户、密码、商品和状态会被保留。首次创建演示用户时，根据终端提示设置密码。脚本提供 `seller_demo`、`buyer_demo`、`buyer_test` 和 30 件含照片的演示商品。图片上传可通过卖家发布页面演示。
 
 ## B 模块集成
 
-在 `config/urls.py` 已有的 `urlpatterns` 添加账户路由，并在实现订单 URLConf 后添加订单路由。该文件已经导入 `include`。现有 `market.urls_catalog` 已包含浏览与卖家管理路径。
-
-```python
-path("accounts/", include("accounts.urls")),
-path("orders/", include("orders.urls")),
-```
-
-建议在公共设置中指定统一的登录路径、中文和上海时区。A 模块本地设置已采用这些值。
-
-```python
-LOGIN_URL = "accounts:login"
-LANGUAGE_CODE = "zh-hans"
-TIME_ZONE = "Asia/Shanghai"
-```
+正式项目的 `config/urls.py` 已挂载 `path("accounts/", include("accounts.urls"))`，`config/settings.py` 的 `LOGIN_URL` 为 `"accounts:login"`，语言为 `zh-hans`，时区为 `Asia/Shanghai`。现有 `market.urls_catalog` 已包含浏览与卖家管理路径。合并 B 模块时保留上述配置，并接入订单 URLConf。
 
 订单路由建议使用 `app_name = "orders"`。详情页优先反查 `orders:create`，并传入商品 ID。公共导航和个人中心优先反查 `orders:list`。采用其他名称时，只要约定地址可解析，入口也会启用。
 
@@ -73,7 +61,6 @@ TIME_ZONE = "Asia/Shanghai"
 | 文件 | 用途 |
 | --- | --- |
 | `accounts/forms.py`、`accounts/views.py`、`accounts/urls.py` | Django 认证、中文表单、资料修改、密码修改和账户路由 |
-| `accounts/local_settings.py`、`accounts/local_urls.py` | 本地预览和独立账户路由 |
 | `accounts/tests.py` | 账户、会话、跳转、CSRF 和密码测试 |
 | `market/forms.py`、`market/views_manage.py` | 商品表单、图片和价格校验、卖家权限及状态转换 |
 | `market/urls_catalog.py`、`market/views_catalog.py` | 接入商品管理路由和首页校区选项，保留现有公开查询 |
@@ -88,14 +75,14 @@ TIME_ZONE = "Asia/Shanghai"
 
 ## 验证和提交
 
-- 原有 34 项测试与新增 22 项测试全部通过。新增测试使用测试数据库和临时媒体目录。
+- 账户、商品管理和项目路由集成测试使用正式配置、测试数据库和临时媒体目录。
 - Django 系统检查及迁移检查通过。浏览器验证了首页在 1440、768、390、320 像素视口下的横向布局，以及手机端商品列表、教材专区、注册页面、搜索提交和匿名发布跳转。认证后的页面和图片上传由 Django 测试覆盖，实际浏览器图片预览和交易链路尚待联调。
-- 基线为从 `origin/main` 快进得到的 `b521129`，本地开发分支为 `feature/user-market`。使用 `git log -1 --oneline` 查看交付提交。
+
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py check --settings=accounts.local_settings
-.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe manage.py test
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
 git status --short --branch
 git diff --check
 ```

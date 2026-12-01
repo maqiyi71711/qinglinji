@@ -1,0 +1,28 @@
+{% extends 'orders/base.html' %}
+{% block title %}预约面交 - 青邻集{% endblock %}
+{% block order_content %}
+<div class="page-header"><div><p class="product-meta">校园闲置 · 线下面交</p><h1>预约面交</h1></div><a href="{% url 'catalog:product_detail' product.pk %}">返回商品</a></div>
+<div class="booking-grid">
+    <section class="card booking-summary">
+        {% if product.image %}<img class="booking-image" src="{{ product.image.url }}" alt="{{ product.title }}">{% else %}<div class="booking-image image-empty">暂无商品图片</div>{% endif %}
+        <h2>{{ product.title }}</h2><p class="price">¥{{ product.price }}</p>
+        <p>卖家：{{ product.seller.username }}</p><p class="product-meta">{{ product.get_category_display }} · {{ product.campus }}</p>
+        <p>{{ product.description|linebreaksbr }}</p>
+        <p class="alert alert-info">预约后等待卖家确认。请在校园公共场所面交，当面核验物品后再确认完成。</p>
+    </section>
+    <section class="card">
+        <h2>填写面交安排</h2><p class="product-meta">交易金额由系统记录，预约时不收取线上费用。</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if unavailable %}<p class="alert alert-warning" role="alert">{{ unavailable }}</p>{% endif %}
+            {% if form.non_field_errors %}<div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}<div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}（必填）{% endif %}</label>
+                {{ field }}<div id="{{ field.name }}_errors">{{ field.errors }}</div>
+                {% if field.help_text %}<p id="{{ field.name }}_help" class="help-text">{{ field.help_text }}</p>{% endif %}
+            </div>{% endfor %}
+            <button class="btn btn-primary btn-block" type="submit" {% if unavailable %}disabled{% endif %}>提交预约</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,11 +1,10 @@
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase, override_settings
+from django.test import Client, TestCase
 from django.urls import reverse
 
 User = get_user_model()
 
 
-@override_settings(ROOT_URLCONF="accounts.local_urls")
 class AccountTests(TestCase):
     password = "Maple%Shelf-7546"
 

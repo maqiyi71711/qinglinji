@@ -30,7 +30,6 @@ class AccountLogoutView(LogoutView):
 class AccountPasswordView(ChineseFormMixin, PasswordChangeView):
     template_name = "accounts/form.html"
     form_class = ChangePasswordForm
-    login_url = reverse_lazy("accounts:login")
     success_url = reverse_lazy("accounts:profile")
     extra_context = {"heading": "修改密码", "submit_label": "保存密码"}
 
@@ -53,13 +52,13 @@ def register(request):
         return render(request, "accounts/register.html", {"form": form})
 
 
-@login_required(login_url=reverse_lazy("accounts:login"))
+@login_required
 @require_safe
 def profile(request):
     return render(request, "accounts/profile.html")
 
 
-@login_required(login_url=reverse_lazy("accounts:login"))
+@login_required
 @require_http_methods(["GET", "POST"])
 def profile_edit(request):
     with override("zh-hans"):

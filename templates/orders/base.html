@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'orders/orders.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'orders/orders.js' %}" defer></script>{% endblock %}
+{% block content %}<div class="orders-page">{% block order_content %}{% endblock %}</div>{% endblock %}

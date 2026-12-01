@@ -11,7 +11,6 @@ from .forms import ProductForm
 from .models import Product
 from .views_catalog import OFF_SHELF, ON_SALE
 
-LOGIN_URL = "/accounts/login/"
 EDITABLE_STATUSES = (ON_SALE, OFF_SHELF)
 
 
@@ -68,13 +67,13 @@ def _product_form(request, product=None):
         }, status=status)
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_http_methods(["GET", "POST"])
 def product_create(request):
     return _product_form(request)
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_safe
 def product_mine(request):
     products = _seller_products(request).select_related("seller").order_by("-created_at", "-id")
@@ -82,7 +81,7 @@ def product_mine(request):
     return render(request, "market/manage/mine.html", {"page_obj": page})
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_http_methods(["GET", "POST"])
 def product_edit(request, pk):
     product = get_object_or_404(_seller_products(request), pk=pk)
@@ -104,13 +103,13 @@ def _change_status(request, pk, previous, target, success):
     return redirect("catalog:product_mine")
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def product_off_shelf(request, pk):
     return _change_status(request, pk, ON_SALE, OFF_SHELF, "商品已下架。")
 
 
-@login_required(login_url=LOGIN_URL)
+@login_required
 @require_POST
 def product_relist(request, pk):
     return _change_status(request, pk, OFF_SHELF, ON_SALE, "商品已重新上架。")

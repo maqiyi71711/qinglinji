@@ -1,0 +1,11 @@
+<div class="actions order-actions">
+{% if order.status == 'PENDING' and user.pk == order.product.seller_id %}
+<form method="post" action="{% url 'orders:confirm' id=order.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">确认面交预约</button></form>
+{% endif %}
+{% if order.status == 'CONFIRMED' and user.pk == order.buyer_id %}
+<form method="post" action="{% url 'orders:complete' id=order.pk %}" data-confirm="请确认已经面交并核验物品。确认后交易将完成，是否继续？">{% csrf_token %}<button class="btn btn-primary" type="submit">确认交易完成</button></form>
+{% endif %}
+{% if order.status == 'PENDING' or order.status == 'CONFIRMED' %}
+<form method="post" action="{% url 'orders:cancel' id=order.pk %}" data-confirm="确定取消预约吗？取消后商品将恢复在售。">{% csrf_token %}<button class="btn btn-danger" type="submit">取消预约</button></form>
+{% endif %}
+</div>

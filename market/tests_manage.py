@@ -10,7 +10,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import path, reverse
 from PIL import Image
 
-from accounts.local_urls import urlpatterns as local_patterns
+from config.urls import urlpatterns as project_patterns
 
 from .forms import MAX_IMAGE_BYTES, ProductForm
 from .models import Product
@@ -25,11 +25,10 @@ def order_stub(request, product_id=None):
 urlpatterns = [
     path("orders/", order_stub),
     path("orders/create/<int:product_id>/", order_stub),
-    *local_patterns,
+    *project_patterns,
 ]
 
 
-@override_settings(ROOT_URLCONF="accounts.local_urls")
 class ProductManagementTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -85,6 +84,22 @@ class ProductManagementTests(TestCase):
         self.assertRedirects(self.client.post(edit, self.data(**{"image-clear": "on"})), self.mine_url)
         product.refresh_from_db()
         self.assertFalse(product.image)
+
+    def test_edit_retains_existing_image_then_accepts_replacement(self):
+        self.client.post(self.create_url, self.data(image=self.image()))
+        product = Product.objects.get(title="闲置钢笔")
+        original = product.image.name
+        edit = reverse("catalog:product_edit", args=[product.pk])
+        self.assertContains(self.client.get(edit), product.image.url)
+        self.assertRedirects(self.client.post(edit, self.data()), self.mine_url)
+        product.refresh_from_db()
+        self.assertEqual(product.image.name, original)
+        self.assertRedirects(
+            self.client.post(edit, self.data(image=self.image("replacement.png"))), self.mine_url,
+        )
+        product.refresh_from_db()
+        self.assertNotEqual(product.image.name, original)
+        self.assertTrue(product.image.storage.exists(product.image.name))
 
     def test_image_rejects_corrupt_mismatched_and_oversized_files(self):
         for image in (
@@ -160,6 +175,7 @@ class ProductManagementTests(TestCase):
         login_url = reverse("accounts:login")
         self.assertRedirects(self.client.get(self.create_url), f"{login_url}?next={self.create_url}")
 
+    @override_settings(ROOT_URLCONF="qa_tests.urls_without_orders")
     def test_buyer_sees_placeholder_when_orders_are_absent(self):
         self.client.force_login(self.buyer)
         response = self.client.get(reverse("catalog:product_detail", args=[self.product.pk]))
