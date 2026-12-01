@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if editing %}编辑商品{% else %}发布闲置{% endif %} - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card account-card">
+    <h1>{% if editing %}编辑商品{% else %}发布闲置{% endif %}</h1>
+    <p class="product-meta">除商品图片外，其余字段均为必填项。</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'accounts/_fields.html' %}
+        <img class="upload-preview" data-image-preview alt="待上传的商品图片预览" hidden>
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">{% if editing %}保存修改{% else %}发布商品{% endif %}</button>
+            <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">我的商品</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'market/image-preview.js' %}" defer></script>{% endblock %}

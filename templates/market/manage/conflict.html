@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}商品状态已变化 - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card">
+    <h1>当前状态无法执行此操作</h1>
+    <p>请返回我的商品查看最新状态。已预订和已售出的商品不可编辑、下架或重新上架。</p>
+    <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">返回我的商品</a>
+</section>
+{% endblock %}

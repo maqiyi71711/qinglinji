@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}注册 - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card account-card">
+    <h1>加入青邻集</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'accounts/_fields.html' %}
+        <button class="btn btn-primary btn-block" type="submit">注册</button>
+    </form>
+    <p>已有账号？<a href="{% url 'accounts:login' %}">登录</a></p>
+</section>
+{% endblock %}

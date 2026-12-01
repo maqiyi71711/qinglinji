@@ -1,34 +1,61 @@
-
-{% load static %}
+{% load static market_links %}
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>{% block title %}青邻集{% endblock %}</title>
-
     <link rel="stylesheet" href="{% static 'style.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-
 <body>
-    <!-- 全站公共导航栏 -->
     <header class="navbar">
         <div class="nav-inner">
-            <a class="logo" href="/">青邻集</a>
-            <span class="nav-slogan">让闲置遇见新主人</span>
+            <a class="logo brand" href="{% url 'home' %}">
+                <svg aria-hidden="true" viewBox="0 0 32 32" width="34" height="34">
+                    <rect width="32" height="32" rx="9" fill="currentColor"/>
+                    <path d="M9 22c0-8 5-12 15-13-1 9-5 14-12 14m-3 0c3-4 6-7 10-9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                青邻集
+            </a>
+            <nav class="nav-links site-nav" aria-label="主导航">
+                <a href="{% url 'home' %}">首页</a>
+                <a href="{% url 'catalog:product_list' %}">全部商品</a>
+                <a href="{% url 'catalog:textbook_list' %}">教材专区</a>
+                {% url 'accounts:login' as login_url %}
+                {% url 'catalog:product_create' as create_url %}
+                {% if login_url or user.is_authenticated %}<a href="{{ create_url }}">发布闲置</a>{% endif %}
+            </nav>
+            <div class="nav-links account-nav">
+                {% order_url 'list' as order_list %}
+                {% if order_list %}<a href="{{ order_list }}">我的订单</a>
+                {% elif user.is_authenticated %}<span class="nav-slogan" title="订单功能接入后开放">我的订单 · 待开放</span>{% endif %}
+                {% if login_url %}
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}">个人中心</a>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-button" type="submit">退出</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ login_url }}">登录</a>
+                    <a class="nav-register" href="{% url 'accounts:register' %}">注册</a>
+                    {% endif %}
+                {% endif %}
+            </div>
         </div>
     </header>
-
-    <!-- 各模块的页面内容 -->
     <main class="container">
-        {% block content %}
-        {% endblock %}
+        {% if messages %}
+        <div aria-live="polite">
+            {% for message in messages %}<p class="alert{% if message.level_tag %} alert-{{ message.level_tag }}{% endif %}">{{ message }}</p>{% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
     </main>
-
-    <!-- 公共页脚 -->
     <footer class="footer">
-        青邻集 · 校园闲置物品交易与面交预约系统
+        <strong>青邻集</strong> <span>让闲置遇见新主人，让校园生活更绿色。</span>
     </footer>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

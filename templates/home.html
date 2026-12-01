@@ -3,93 +3,87 @@
 {% block title %}首页 - 青邻集{% endblock %}
 
 {% block content %}
-
-<section class="hero">
-    <h1>欢迎来到青邻集 🌿</h1>
-
-    <p>
-        让闲置好物在校园里找到新主人。
-        便捷交易，校内面交。
-    </p>
-
-    <div class="hero-actions">
-        <span>校园二手交易</span>
-        <span>面交预约</span>
-        <span>教材专区</span>
+<section class="hero market-hero">
+    <div class="hero-content">
+        <p class="hero-kicker">校园二手交易</p>
+        <h1>让闲置遇见<br>校园里的新主人</h1>
+        <p>淘二手教材、数码和生活用品，约在校内见面，把好物继续用下去。</p>
+        <div class="hero-actions">
+            {% url 'accounts:login' as login_url %}
+            {% if login_url or user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
+            {% endif %}
+            <a class="btn btn-secondary" href="{% url 'catalog:textbook_list' %}">逛教材专区</a>
+        </div>
     </div>
-
-    <p class="product-meta">当前有 {{ total_on_sale }} 件商品在售</p>
+    <svg class="hero-art" aria-hidden="true" viewBox="0 0 300 240" fill="none">
+        <circle cx="159" cy="117" r="97" fill="#d5e6d5"/>
+        <path d="M52 158c13-64 100-109 177-78 33 13 36 43-1 69-40 28-139 43-176 9z" stroke="#729681" stroke-width="1.5" stroke-dasharray="5 7"/>
+        <rect x="79" y="109" width="142" height="67" rx="14" transform="rotate(-12 79 109)" fill="#275f47"/>
+        <path d="m102 153 113-24 4 20-113 24a10 10 0 0 1-4-20z" fill="#f9f3dd"/>
+        <rect x="121" y="69" width="112" height="49" rx="9" transform="rotate(11 121 69)" fill="#bc8a53"/>
+        <path d="m124 96 88 17-3 16-88-17a8 8 0 0 1 3-16z" fill="#f9f3dd"/>
+        <path d="M206 64c15-12 22-20 23-34-16 2-26 12-23 34zm-2 0c-1-13-7-20-18-23-1 11 5 19 18 23z" fill="#3d775a"/>
+        <path d="M62 82v20m-10-10h20m160 84v16m-8-8h16" stroke="#356e51" stroke-width="2" stroke-linecap="round"/>
+    </svg>
 </section>
 
-<form class="search-bar card" action="{% url 'catalog:product_list' %}" method="get" role="search">
+<form class="search-bar card home-search" action="{% url 'catalog:product_list' %}" method="get" role="search">
     <div class="form-group">
         <label for="home-q">搜索商品</label>
-        <input id="home-q" class="form-control" type="search" name="q" maxlength="50"
-               placeholder="例如：高等数学、耳机、台灯">
+        <input id="home-q" class="form-control" type="search" name="q" maxlength="50" placeholder="例如高等数学、耳机、台灯">
     </div>
-
     <div class="form-group">
         <label for="home-category">分类</label>
         <select id="home-category" class="form-control" name="category">
             <option value="">全部分类</option>
-            {% for value, label in categories %}
-            <option value="{{ value }}">{{ label }}</option>
-            {% endfor %}
+            {% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
         </select>
     </div>
-
+    <div class="form-group">
+        <label for="home-campus">校区</label>
+        <select id="home-campus" class="form-control" name="campus">
+            <option value="">全部校区</option>
+            {% for campus in campuses %}<option value="{{ campus }}">{{ campus }}</option>{% endfor %}
+        </select>
+    </div>
     <button class="btn btn-primary" type="submit">搜索</button>
 </form>
 
 <section class="features">
     <h2>按分类逛逛</h2>
-
-    <div class="feature-grid">
+    <div class="category-grid">
         {% for card in category_cards %}
-        <div class="feature-card">
-            <h3>
-                <a href="{% url 'catalog:product_list' %}?category={{ card.code }}">{{ card.label }}</a>
-            </h3>
-            <p>{{ card.count }} 件在售</p>
-        </div>
+        <a class="feature-card category-link" href="{% url 'catalog:product_list' %}?category={{ card.code }}">
+            <strong>{{ card.label }}</strong><span>{{ card.count }} 件在售</span>
+        </a>
         {% endfor %}
     </div>
 </section>
 
 <section class="features">
     <div class="page-header">
-        <h2>最新上架</h2>
+        <div><h2>最新上架</h2><p class="product-meta">当前有 {{ total_on_sale }} 件商品在售</p></div>
         <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">查看全部商品</a>
     </div>
-
     {% if latest_products %}
     <div class="product-grid">
-        {% for product in latest_products %}
-        {% include 'market/_product_card.html' %}
-        {% endfor %}
+        {% for product in latest_products %}{% include 'market/_product_card.html' %}{% endfor %}
     </div>
     {% else %}
-    <div class="empty-state">
-        还没有在售商品，等第一位同学发布第一件闲置吧。
-    </div>
+    <div class="empty-state">还没有在售商品，等第一位同学发布闲置。</div>
     {% endif %}
 </section>
 
 {% if textbook_products %}
 <section class="features">
     <div class="page-header">
-        <h2>📚 教材专区</h2>
+        <h2>教材专区</h2>
         <a class="btn btn-secondary" href="{% url 'catalog:textbook_list' %}">进入教材专区</a>
     </div>
-
-    <p class="product-meta">书籍教材分类下的在售商品，买二手教材更省钱。</p>
-
     <div class="product-grid">
-        {% for product in textbook_products %}
-        {% include 'market/_product_card.html' %}
-        {% endfor %}
+        {% for product in textbook_products %}{% include 'market/_product_card.html' %}{% endfor %}
     </div>
 </section>
 {% endif %}
-
 {% endblock %}

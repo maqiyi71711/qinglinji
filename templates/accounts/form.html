@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card account-card">
+    <h1>{{ heading }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'accounts/_fields.html' %}
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+            <a class="btn btn-secondary" href="{% url 'accounts:profile' %}">返回个人中心</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

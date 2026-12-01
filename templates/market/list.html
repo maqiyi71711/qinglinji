@@ -6,7 +6,7 @@
 
 <div class="page-header">
     <div>
-        <h1>{% if is_textbook_zone %}📚 教材专区{% else %}全部商品{% endif %}</h1>
+        <h1>{% if is_textbook_zone %}教材专区{% else %}全部商品{% endif %}</h1>
         <p class="product-meta">
             共 {{ result_count }} 件商品
             {% if filters.q %}· 关键词“{{ filters.q }}”{% endif %}
@@ -74,19 +74,7 @@
     {% endfor %}
 </div>
 
-{% if page_obj.has_other_pages %}
-<nav class="actions" aria-label="分页导航">
-    {% if page_obj.has_previous %}
-    <a class="btn btn-secondary" href="{% querystring page=page_obj.previous_page_number %}">上一页</a>
-    {% endif %}
-
-    <span class="product-meta">第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
-
-    {% if page_obj.has_next %}
-    <a class="btn btn-secondary" href="{% querystring page=page_obj.next_page_number %}">下一页</a>
-    {% endif %}
-</nav>
-{% endif %}
+{% include 'market/_pagination.html' %}
 
 {% else %}
 <div class="empty-state">

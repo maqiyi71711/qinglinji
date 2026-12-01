@@ -1,3 +1,75 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
+from django.utils.translation import override
+from django.views.decorators.http import require_http_methods, require_safe
 
-# Create your views here.
+from .forms import ChangePasswordForm, LoginForm, ProfileForm, RegistrationForm
+
+
+class ChineseFormMixin:
+    def dispatch(self, request, *args, **kwargs):
+        with override("zh-hans"):
+            return super().dispatch(request, *args, **kwargs)
+
+
+class AccountLoginView(ChineseFormMixin, LoginView):
+    template_name = "accounts/login.html"
+    authentication_form = LoginForm
+    next_page = reverse_lazy("home")
+
+
+class AccountLogoutView(LogoutView):
+    http_method_names = ["post"]
+    next_page = reverse_lazy("home")
+
+
+class AccountPasswordView(ChineseFormMixin, PasswordChangeView):
+    template_name = "accounts/form.html"
+    form_class = ChangePasswordForm
+    login_url = reverse_lazy("accounts:login")
+    success_url = reverse_lazy("accounts:profile")
+    extra_context = {"heading": "修改密码", "submit_label": "保存密码"}
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "密码已更新。")
+        return response
+
+
+@require_http_methods(["GET", "POST"])
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("accounts:profile")
+    with override("zh-hans"):
+        form = RegistrationForm(request.POST if request.method == "POST" else None)
+        if request.method == "POST" and form.is_valid():
+            login(request, form.save())
+            messages.success(request, "注册成功，欢迎来到青邻集。")
+            return redirect("accounts:profile")
+        return render(request, "accounts/register.html", {"form": form})
+
+
+@login_required(login_url=reverse_lazy("accounts:login"))
+@require_safe
+def profile(request):
+    return render(request, "accounts/profile.html")
+
+
+@login_required(login_url=reverse_lazy("accounts:login"))
+@require_http_methods(["GET", "POST"])
+def profile_edit(request):
+    with override("zh-hans"):
+        form = ProfileForm(
+            request.POST if request.method == "POST" else None, instance=request.user
+        )
+        if request.method == "POST" and form.is_valid():
+            form.save(commit=False).save(update_fields=["first_name", "email"])
+            messages.success(request, "个人资料已更新。")
+            return redirect("accounts:profile")
+        return render(request, "accounts/form.html", {
+            "form": form, "heading": "编辑资料", "submit_label": "保存资料",
+        })

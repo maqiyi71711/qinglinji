@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load market_links %}
+{% block title %}个人中心 - 青邻集{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>个人中心</h1>
+    <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
+</div>
+<div class="profile-grid">
+    <section class="card">
+        <h2>个人资料</h2>
+        <dl class="profile-details">
+            <dt>用户名</dt><dd>{{ user.username }}</dd>
+            <dt>显示姓名</dt><dd>{{ user.first_name|default:"未填写" }}</dd>
+            <dt>邮箱</dt><dd>{{ user.email|default:"未填写" }}</dd>
+        </dl>
+        <div class="actions">
+            <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">编辑资料</a>
+            <a class="btn btn-secondary" href="{% url 'accounts:password_change' %}">修改密码</a>
+        </div>
+    </section>
+    <section class="card">
+        <h2>我的交易</h2>
+        {% order_url 'list' as order_list %}
+        <div class="actions">
+            <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">我的商品</a>
+            {% if order_list %}<a class="btn btn-secondary" href="{{ order_list }}">我的订单</a>
+            {% else %}<span class="product-meta">订单功能接入后开放</span>{% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

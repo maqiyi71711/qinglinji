@@ -1,62 +1,51 @@
 {% extends 'base.html' %}
+{% load market_links %}
 
 {% block title %}{{ product.title }} - 青邻集{% endblock %}
 
 {% block content %}
-
-<nav class="product-meta" aria-label="面包屑">
+<nav class="product-meta breadcrumbs" aria-label="面包屑">
     <a href="{% url 'home' %}">首页</a> /
-    <a href="{% url 'catalog:product_list' %}">全部商品</a> /
-    {{ product.title }}
+    <a href="{% url 'catalog:product_list' %}">全部商品</a>
 </nav>
 
-<article class="card form-card">
-    {% if product.image %}
-    <img class="product-image" src="{{ product.image.url }}" alt="{{ product.title }}">
-    {% else %}
-    <div class="product-image product-image-placeholder">暂无图片</div>
-    {% endif %}
+<article class="card product-detail">
+    <div class="detail-media">
+        {% include 'market/_product_image.html' %}
+    </div>
+    <div class="detail-info">
+        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }}</p>
+        <h1>{{ product.title }}</h1>
+        <p class="actions"><span class="price">¥{{ product.price }}</span> {% include 'market/_status_badge.html' %}</p>
+        <p class="product-meta">卖家 {{ product.seller.username }} · 发布于 {{ product.created_at|date:"Y-m-d" }}</p>
 
-    <h1>{{ product.title }}</h1>
+        <h2>商品描述</h2>
+        <p class="product-description">{{ product.description|linebreaksbr }}</p>
 
-    <p class="actions">
-        <span class="price">¥{{ product.price }}</span>
-        {% include 'market/_status_badge.html' %}
-    </p>
-
-    <p class="product-meta">
-        {{ product.get_category_display }} · {{ product.campus }} · 卖家 {{ product.seller.username }}
-    </p>
-
-    <p class="product-meta">发布于 {{ product.created_at|date:"Y-m-d" }}</p>
-
-    <h2>商品描述</h2>
-    <p>{{ product.description|linebreaksbr }}</p>
-
-    <div class="actions">
-        {% if can_order %}
-        {# 下单入口属于 5 号订单模块，地址见指南 7.1。 #}
-        <a class="btn btn-primary" href="/orders/create/{{ product.pk }}/">预约面交</a>
-
-        {% elif not user.is_authenticated and product.status == 'ON_SALE' %}
-        {# 登录页属于 2 号账号模块，地址见指南 7.1。 #}
-        <a class="btn btn-primary" href="/accounts/login/?next={{ request.path|urlencode }}">登录后预约</a>
-
-        {% elif is_owner %}
-        <a class="btn btn-secondary" href="/products/mine/">管理我的商品</a>
-
-        {% elif product.status == 'RESERVED' %}
-        <button class="btn btn-secondary" type="button" disabled>已被预订，看看别的吧</button>
-
-        {% elif product.status == 'SOLD' %}
-        <button class="btn btn-secondary" type="button" disabled>已售出</button>
-
-        {% elif product.status == 'OFF_SHELF' %}
-        <button class="btn btn-secondary" type="button" disabled>已下架</button>
-        {% endif %}
-
-        <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">继续逛逛</a>
+        <div class="actions">
+            {% if can_order %}
+                {% order_url 'create' product.pk as reservation_url %}
+                {% if reservation_url %}
+                <a class="btn btn-primary" href="{{ reservation_url }}">预约面交</a>
+                {% else %}
+                <button class="btn btn-secondary" type="button" disabled data-order-url="/orders/create/{{ product.pk }}/">预约面交暂未开放</button>
+                {% endif %}
+            {% elif not user.is_authenticated and product.status == 'ON_SALE' %}
+                {% url 'accounts:login' as login_url %}
+                {% if login_url %}
+                <a class="btn btn-primary" href="{{ login_url }}?next={{ request.path|urlencode }}">登录后预约</a>
+                {% else %}
+                <button class="btn btn-secondary" type="button" disabled data-login-url="/accounts/login/?next={{ request.path|urlencode }}">登录后预约</button>
+                {% endif %}
+            {% elif is_owner %}
+            <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">管理我的商品</a>
+            {% elif product.status == 'RESERVED' %}
+            <p class="product-meta">已被预订，看看别的吧。</p>
+            {% elif product.status == 'SOLD' %}
+            <p class="product-meta">该商品已售出。</p>
+            {% endif %}
+            <a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">继续逛逛</a>
+        </div>
     </div>
 </article>
-
 {% endblock %}
