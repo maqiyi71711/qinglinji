@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{% static 'style.css' %}?v=storefront-1">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if sync_url %} data-sync-url="{{ sync_url }}" data-sync-kind="{{ sync_kind }}" data-sync-interval="{{ sync_interval }}"{% endif %}>
     <header class="navbar">
         <div class="nav-inner">
             <a class="logo brand" href="{% url 'home' %}">
@@ -57,5 +57,6 @@
         <strong>青邻集</strong> <span>让闲置遇见新主人，让校园生活更绿色。</span>
     </footer>
     {% block extra_js %}{% endblock %}
+    {% if sync_url %}<script src="{% static 'sync/live.js' %}" defer></script>{% endif %}
 </body>
 </html>

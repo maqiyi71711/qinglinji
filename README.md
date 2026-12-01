@@ -1,5 +1,18 @@
 # 青邻集
 
+## 当前局域网与公网演示开发（2026-12-01）
+
+基线main `ed9261a`，本地分支 `feature/lan-mobile`，局域网检查点 `d0d9718`。原有94项测试保留，新增公网/同步14项，当前全量108项通过。
+
+- 局域网：双击 `scripts/start_lan.bat` 或运行 `powershell -NoProfile -File scripts/start_lan.ps1`，使用终端显示的当前IP地址；默认4秒自动同步。
+- 公网：`powershell -NoProfile -File scripts/start_public.ps1 -PublicOrigin https://实际随机域名 -InitializeDemo`；仅在用户授权并确认cpolar HTTPS-only入口后启用。
+- 公网使用Waitress回环监听、DEBUG=False、独立演示库、邀请口令、禁用admin；默认10秒轮询，429退避，隐藏暂停。
+- 停止公网：先在cpolar后台停止网站隧道，再Ctrl+C或运行`scripts/stop_public.ps1`。不额外启动第二个cpolar进程。
+- 当前没有已验证的真实公网网址；跨网络速度/稳定性、三设备实测仍待隧道开放许可与现场设备。
+- 本机已存在seller_demo/buyer_demo/buyer_test/admin_demo及八件演示商品，密码保留；公网独立演示库需用户交互初始化，不能共享原库冒充公网演示数据。
+
+详见[局域网说明](docs/局域网部署与多设备访问说明.md)、[公网部署说明](docs/公网访问与内网穿透部署说明.md)、[同步实现](docs/多设备实时同步实现说明.md)、[移动端验收](docs/移动端验收记录.md)。以下保留先前B模块交付背景；其中旧日期的数据及浏览器限制以本节与最新验收记录为准。
+
 校园闲置物品交易与面交预约系统，基于现有 Django 工程完成 A/B 双人模块集成。
 
 ## 功能

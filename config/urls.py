@@ -8,6 +8,7 @@ from market import views_catalog
 
 
 urlpatterns = [
+    path("sync/", include("config.urls_sync")),
     # 管理员后台
     path("admin/", admin.site.urls),
 
