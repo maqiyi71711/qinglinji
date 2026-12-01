@@ -8,18 +8,28 @@ from market import views_catalog
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # 管理员后台
+    path("admin/", admin.site.urls),
 
-    # 4 号：商品展示（列表 / 教材专区 / 详情），挂载到 /products/
-    path('products/', include('market.urls_catalog')),
+    # 用户模块
+    path("accounts/", include("accounts.urls")),
 
-    # 青邻集首页：改为展示数据库中的真实商品
-    path('', views_catalog.home, name='home'),
+    # 商品模块
+    path("products/", include("market.urls")),
+
+    # 兼容原商品路由命名
+    path("products/", include("market.urls_catalog")),
+
+    # 订单模块
+    path("orders/", include("orders.urls")),
+
+    # 网站首页
+    path("", views_catalog.home, name="home"),
 ]
 
-# 开发环境中访问上传图片
+# 开发环境下访问上传图片
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
+        document_root=settings.MEDIA_ROOT,
     )
