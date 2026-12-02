@@ -69,6 +69,8 @@ class Product(models.Model):
         default='ON_SALE'
     )
 
+    show_sold_publicly = models.BooleanField("公开已售记录", default=True)
+
     # 发布时间
     created_at = models.DateTimeField(
         '发布时间',

@@ -1,0 +1,17 @@
+<section class="card trade-notices">
+<h2>交易提醒{% if trade_unread %} <span class="status-badge status-pending">{{ trade_unread }} 条未读</span>{% endif %}</h2>
+{% for notice in notices %}
+<form method="post" class="notice-row" action="{% url 'chat:open_notice' notice.pk %}">
+{% csrf_token %}
+<button class="notice-link" type="submit">{{ notice.get_event_display }} · {% if notice.order_id %}{{ notice.order.product.title }}{% else %}{{ notice.conversation.product.title }}{% endif %}</button>
+<time class="product-meta">{{ notice.created_at|date:'m-d H:i' }}</time>
+{% if not notice.read_at %}<span class="status-badge status-pending">未读</span>{% endif %}
+</form>
+{% empty %}<p class="product-meta">暂无交易提醒</p>{% endfor %}
+{% if notices.has_other_pages %}
+<nav class="actions pagination" aria-label="交易提醒分页">
+{% if notices.has_previous %}<a href="{% querystring alerts=notices.previous_page_number %}">上一页</a>{% endif %}
+<span>{{ notices.number }} / {{ notices.paginator.num_pages }}</span>
+{% if notices.has_next %}<a href="{% querystring alerts=notices.next_page_number %}">下一页</a>{% endif %}
+</nav>{% endif %}
+</section>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}青邻集{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=storefront-2">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=community-2">
     {% block extra_css %}{% endblock %}
 </head>
 <body{% if sync_url %} data-sync-url="{{ sync_url }}" data-sync-kind="{{ sync_kind }}" data-sync-interval="{{ sync_interval }}"{% endif %}>
@@ -25,13 +25,14 @@
                 <a class="nav-publish" href="{% url 'catalog:product_create' %}"{% if request.resolver_match.view_name == 'catalog:product_create' %} aria-current="page"{% endif %}>发布闲置</a>
             </nav>
             <div class="nav-links account-nav">
+                {% url 'accounts:search' as people_url %}{% if people_url %}<a href="{{ people_url }}">找同学</a>{% endif %}
                 {% order_url 'list' as order_list %}
                 {% if order_list %}<a href="{{ order_list }}">我的订单</a>
                 {% elif user.is_authenticated %}<span class="nav-slogan" title="订单功能接入后开放">我的订单 · 待开放</span>{% endif %}
                 {% if user.is_authenticated %}
                 {% url 'chat:inbox' as chat_inbox_url %}{% url 'chat:badge' as chat_badge_url %}
-                {% if chat_inbox_url %}<a href="{{ chat_inbox_url }}">消息中心 <span data-unread-count data-url="{{ chat_badge_url }}" data-interval="{{ chat_poll_interval }}">{% if chat_unread %}{{ chat_unread }}{% endif %}</span></a>{% endif %}
-                <a href="{% url 'accounts:profile' %}">个人中心</a>
+                {% if chat_inbox_url %}<a href="{{ chat_inbox_url }}">消息中心 <span data-unread-count data-url="{{ chat_badge_url }}" data-interval="{{ chat_poll_interval }}">{% firstof chat_unread 0 as chat_count %}{% with count=chat_count|add:trade_unread %}{% if count %}{{ count }}{% endif %}{% endwith %}</span></a>{% endif %}
+                <a href="{% url 'accounts:profile' %}" aria-label="个人中心">个人中心{% if user.account_profile.nickname %} · {{ user.account_profile.nickname }}{% endif %}</a>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}
                     <button class="nav-button" type="submit">退出</button>

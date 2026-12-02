@@ -10,6 +10,7 @@ from market import views_catalog
 from orders import views as order_views
 from chat import views as chat_views
 from chat.services import unread_for
+from orders.alerts import unread_count
 from market import views_manage
 
 
@@ -40,6 +41,7 @@ def snapshot(request, kind, id=None):
     stable = re.sub(r'<div aria-live="polite">.*?</div>', '', stable, flags=re.S)
     revision = hashlib.sha256(stable.encode()).hexdigest()
     unread = unread_for(request.user).count() if request.user.is_authenticated else 0
+    trade_unread = unread_count(request.user) if request.user.is_authenticated else 0
     if previous_revision == revision:
-        return JsonResponse({"changed": False, "revision": revision, "unread": unread})
-    return JsonResponse({"changed": True, "revision": revision, "html": html, "unread": unread})
+        return JsonResponse({"changed": False, "revision": revision, "unread": unread, "trade_unread": trade_unread})
+    return JsonResponse({"changed": True, "revision": revision, "html": html, "unread": unread, "trade_unread": trade_unread})

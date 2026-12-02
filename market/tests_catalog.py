@@ -195,7 +195,8 @@ class ProductDetailTests(CatalogTestBase):
         self.assertContains(response, "高等数学教材")
         self.assertContains(response, "¥20.00")
         self.assertContains(response, "东校区")
-        self.assertContains(response, "卖家 seller4")
+        self.assertContains(response, "seller4")
+        self.assertContains(response, reverse("accounts:public", args=[self.math_book.seller_id]))
         self.assertContains(response, "笔记很少")
 
     def test_off_shelf_detail_hidden_from_visitors(self):

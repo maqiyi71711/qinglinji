@@ -53,7 +53,7 @@ def _clean_text(value, limit=50):
 
 def _base_queryset():
     # select_related：列表和详情都要显示卖家用户名，避免 N+1 查询。
-    return Product.objects.select_related("seller")
+    return Product.objects.select_related("seller__account_profile")
 
 
 def _active_products():
@@ -177,6 +177,11 @@ def product_detail(request, pk):
     is_owner = request.user.is_authenticated and request.user.pk == product.seller_id
 
     # 下架商品只有卖家自己还能看到（用于核对自己的商品），其他人一律 404。
+    if product.status == SOLD and not product.show_sold_publicly and not is_owner:
+        if not request.user.is_authenticated or not product.orders.filter(
+            buyer=request.user, status="COMPLETED",
+        ).exists():
+            raise Http404
     if product.status == OFF_SHELF and not is_owner:
         raise Http404("商品已下架")
 

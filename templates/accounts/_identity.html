@@ -1,0 +1,6 @@
+{% firstof member.account_profile.nickname member.username as name %}
+{% if linked %}<a class="member-identity" href="{% url 'accounts:public' member.pk %}">{% else %}<span class="member-identity">{% endif %}
+{% if member.account_profile.avatar %}<img class="member-avatar" src="{{ member.account_profile.avatar.url }}" alt="" width="34" height="34">
+{% else %}<span class="member-avatar avatar-initial" aria-hidden="true">{{ name|slice:":1"|upper }}</span>{% endif %}
+<span>{{ name }}</span>
+{% if linked %}</a>{% else %}</span>{% endif %}

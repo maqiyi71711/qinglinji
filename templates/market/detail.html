@@ -17,7 +17,7 @@
         <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }}</p>
         <h1>{{ product.title }}</h1>
         <p class="actions"><span class="price">¥{{ product.price }}</span> {% include 'market/_status_badge.html' %}</p>
-        <p class="product-meta">卖家 {{ product.seller.username }} · 发布于 {{ product.created_at|date:"Y-m-d" }}</p>
+        <p class="product-meta">卖家 {% include 'accounts/_identity.html' with member=product.seller linked=True %} · 发布于 {{ product.created_at|date:"Y-m-d" }}</p>
 
         <h2>商品描述</h2>
         <p class="product-description">{{ product.description|linebreaksbr }}</p>

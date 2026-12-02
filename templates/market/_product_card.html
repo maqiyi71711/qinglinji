@@ -4,7 +4,7 @@
     </a>
     <div class="product-card-body">
         <h3 class="product-title"><a href="{% url 'catalog:product_detail' product.pk %}">{{ product.title }}</a></h3>
-        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }} · 卖家 {{ product.seller.username }}</p>
+        <p class="product-meta">{{ product.get_category_display }} · {{ product.campus }} · 卖家 {% firstof product.seller.account_profile.nickname product.seller.username %}</p>
         <div class="product-summary">
             <span class="price">¥{{ product.price }}</span>
             {% include 'market/_status_badge.html' %}

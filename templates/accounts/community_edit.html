@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}编辑个人资料 - 青邻集{% endblock %}
+{% block content %}
+<section class="card form-card account-card">
+<h1>编辑个人资料</h1>
+<p class="product-meta">昵称和头像用于公开展示。其他资料由你选择是否公开，邮箱仅本人可见。</p>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<figure><img class="avatar-preview" data-avatar-preview {% if record.avatar %}src="{{ record.avatar.url }}"{% else %}hidden{% endif %} alt="头像预览" width="96" height="96"></figure>
+{% include 'accounts/_fields.html' %}
+{% include 'accounts/_fields.html' with form=profile_form %}
+<button class="btn btn-primary">保存资料</button>
+</form></section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'accounts/avatar.js' %}" defer></script>{% endblock %}

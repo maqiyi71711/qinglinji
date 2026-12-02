@@ -3,7 +3,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'chat/chat.css' %}">{% endblock %}
 {% block content %}
 <section class="chat-page" data-chat data-cursor="{{ chat_cursor }}" data-interval="{{ chat_interval }}" data-history="{{ history_mode|yesno:'true,false' }}" data-updates="{% url 'chat:updates' conversation.pk %}" data-read="{% url 'chat:read' conversation.pk %}">
-<div class="page-header"><h1>与 {% if user.pk == conversation.buyer_id %}{{ conversation.seller.username }}{% else %}{{ conversation.buyer.username }}{% endif %} 聊天</h1><a href="{% url 'chat:inbox' %}">返回消息中心</a></div>
+<div class="page-header"><h1>与 {% if user.pk == conversation.buyer_id %}{% include 'accounts/_identity.html' with member=conversation.seller linked=True %}{% else %}{% include 'accounts/_identity.html' with member=conversation.buyer linked=True %}{% endif %} 聊天</h1><a href="{% url 'chat:inbox' %}">返回消息中心</a></div>
 <article class="card chat-product">{% if conversation.product.image %}<img class="chat-thumb" src="{{ conversation.product.image.url }}?w=480" alt="{{ conversation.product.title }}">{% endif %}
 <div><h2>{{ conversation.product.title }}</h2><p><strong class="price" data-chat-price>¥{{ conversation.product.price }}</strong> <span class="status-badge" data-chat-status>{{ conversation.product.get_status_display }}</span></p>
 {% if conversation.product.status != 'OFF_SHELF' or user.pk == conversation.seller_id %}<a href="{% url 'catalog:product_detail' conversation.product_id %}">查看商品</a>{% endif %}

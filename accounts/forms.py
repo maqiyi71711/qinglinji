@@ -21,7 +21,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("first_name", "email")
-        labels = {"first_name": "显示姓名", "email": "邮箱"}
+        labels = {"first_name": "真实姓名", "email": "邮箱"}
 
 
 class ChangePasswordForm(PasswordChangeForm):

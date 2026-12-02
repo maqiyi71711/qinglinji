@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.db import OperationalError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
@@ -90,9 +91,13 @@ def product_create(request):
 @login_required
 @require_safe
 def product_mine(request):
-    products = _seller_products(request).select_related("seller").order_by("-created_at", "-id")
+    products = _seller_products(request).select_related("seller__account_profile").order_by("-created_at", "-id")
+    states = {"active": ("ON_SALE", "RESERVED"), "off": ("OFF_SHELF",), "sold": ("SOLD",)}
+    state = request.GET.get("state", "")
+    if state in states:
+        products = products.filter(status__in=states[state])
     page = Paginator(products, 12).get_page(request.GET.get("page"))
-    return render(request, "market/manage/mine.html", {"page_obj": page})
+    return render(request, "market/manage/mine.html", {"page_obj": page, "state": state})
 
 
 @login_required
@@ -127,3 +132,14 @@ def product_off_shelf(request, pk):
 @require_POST
 def product_relist(request, pk):
     return _change_status(request, pk, OFF_SHELF, ON_SALE, "商品已重新上架。")
+
+
+@login_required
+@require_POST
+def sold_visibility(request, pk):
+    visible = request.POST.get("visible")
+    if visible not in {"0", "1"}:
+        return HttpResponse("无效的公开设置", status=400)
+    if not _seller_products(request).filter(pk=pk, status="SOLD").update(show_sold_publicly=visible == "1"):
+        raise Http404
+    return redirect(reverse("orders:list", query={"tab": "sold"}))

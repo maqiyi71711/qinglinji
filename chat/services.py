@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 from market.models import Product
+from orders.models import TradeNotice
 from .models import Conversation, Message
 from .images import prepare_image
 
@@ -19,7 +20,7 @@ class RateLimited(Exception):
 
 
 def conversations_for(user):
-    return Conversation.objects.filter(Q(buyer=user) | Q(seller=user)).select_related("product", "seller", "buyer")
+    return Conversation.objects.filter(Q(buyer=user) | Q(seller=user)).select_related("product", "seller__account_profile", "buyer__account_profile")
 
 
 def start_conversation(product_id, buyer):
@@ -31,7 +32,9 @@ def start_conversation(product_id, buyer):
         if Product.objects.filter(pk=product_id, status="ON_SALE").exclude(seller=buyer).update(status=F("status")) != 1:
             raise ChatConflict("仅能联系其他用户的在售商品卖家。已有会话请从消息中心进入。")
         product = Product.objects.get(pk=product_id)
-        conversation, _ = Conversation.objects.get_or_create(product=product, buyer=buyer, defaults={"seller": product.seller})
+        conversation, created = Conversation.objects.get_or_create(product=product, buyer=buyer, defaults={"seller": product.seller})
+        if created:
+            TradeNotice.objects.create(conversation=conversation, recipient=product.seller, event="CONSULT")
         return conversation
 
 

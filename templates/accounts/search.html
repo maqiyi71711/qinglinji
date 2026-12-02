@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}找同学 - 青邻集{% endblock %}
+{% block content %}
+<div class="page-header"><h1>找同学</h1></div>
+<form method="get" class="card search-bar" role="search"><div class="form-group"><label for="member-q">用户名或昵称</label><input id="member-q" type="search" name="q" value="{{ query }}" maxlength="80"></div><button class="btn btn-primary">搜索</button></form>
+{% if limited %}<p class="alert">搜索太频繁，请稍后再试。</p>
+{% elif query %}
+<div class="member-grid">
+{% for member in page_obj %}
+<article class="card">{% include 'accounts/_identity.html' with linked=True %}
+{% include 'accounts/_reputation.html' %}
+<p class="product-meta">{{ member.listing_count }} 件在售</p>
+{% for label, value in member.account_profile.public_details %}{% if label == '学院' or label == '专业' %}<p class="product-meta">{{ label }} · {{ value }}</p>{% endif %}{% endfor %}
+</article>
+{% empty %}<div class="empty-state">没有找到匹配的同学。</div>{% endfor %}
+</div>{% include 'market/_pagination.html' %}
+{% endif %}
+{% endblock %}

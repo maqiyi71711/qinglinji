@@ -8,7 +8,7 @@
     async function poll(){
         if(busy || document.hidden)return;busy=true;
         const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
-        try{const response=await fetch(badge.dataset.url,{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===429){retry=Math.max(interval*2,Number(response.headers.get('Retry-After')||3)*1000);}if(!response.ok)throw new Error();const data=await response.json();badge.textContent=data.unread || '';failures=0;retry=0;}
+        try{const response=await fetch(badge.dataset.url,{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(response.status===429){retry=Math.max(interval*2,Number(response.headers.get('Retry-After')||3)*1000);}if(!response.ok)throw new Error();const data=await response.json();badge.textContent=((data.unread || 0) + (data.trade_unread || 0)) || '';failures=0;retry=0;}
         catch(_){failures=Math.min(3,failures+1);}finally{clearTimeout(timeout);busy=false;schedule();}
     }
     document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)poll();});
