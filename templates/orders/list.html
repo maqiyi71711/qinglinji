@@ -2,11 +2,14 @@
 {% block title %}订单中心 - 青邻集{% endblock %}
 {% block order_content %}
 <div class="page-header"><div><p class="product-meta">每一次流转，都让闲置更有价值</p><h1>订单中心</h1></div><a class="btn btn-secondary" href="{% url 'catalog:product_list' %}">继续逛逛</a></div>
-<nav class="actions order-tabs" aria-label="订单分类">
-    <a class="btn {% if tab == 'buying' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=buying" {% if tab == 'buying' %}aria-current="page"{% endif %}>我买到的</a>
-    <a class="btn {% if tab == 'selling' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=selling" {% if tab == 'selling' %}aria-current="page"{% endif %}>我卖出的</a>
-</nav>
 <div data-sync-region>
+<nav class="actions order-tabs" aria-label="订单分类">
+    <a class="btn {% if tab == 'active' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=active">进行中的预约{% if pending %} · {{ pending }} 待确认{% endif %}</a>
+    <a class="btn {% if tab == 'buying' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=buying">我买到的</a>
+    <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">正在卖的</a>
+    <a class="btn {% if tab == 'sold' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=sold">已经卖掉</a>
+    <a class="btn {% if tab == 'cancelled' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=cancelled">已取消</a>
+</nav>
 <div class="order-list">
 {% for order in page_obj %}
 <article class="order-card">
@@ -14,10 +17,18 @@
     <div class="order-overview">
         {% if order.product.image %}<img class="order-thumb" src="{{ order.product.image.url }}?w=480" alt="{{ order.product.title }}" loading="lazy" decoding="async">{% else %}<div class="order-thumb image-empty">暂无图片</div>{% endif %}
         <div><h2><a href="{% url 'orders:detail' id=order.pk %}">{{ order.product.title }}</a></h2>
-        <p>买家 {{ order.buyer.username }} · 卖家 {{ order.product.seller.username }}</p>
+        <p>买家 {% firstof order.buyer.account_profile.nickname order.buyer.username %} · 卖家 {% firstof order.product.seller.account_profile.nickname order.product.seller.username %}</p>
         <p class="product-meta">{{ order.meetup_location }} · {{ order.meetup_time|date:'Y-m-d H:i' }}（北京时间）</p></div><p class="price">¥{{ order.total_price }}</p>
     </div>
     <a href="{% url 'orders:detail' id=order.pk %}">查看订单详情 →</a>
+    {% if order.status == 'COMPLETED' %}<p>成交时间 {{ order.updated_at|date:'Y-m-d H:i' }}</p>{% endif %}
+    {% if order.status == 'COMPLETED' and user.pk == order.product.seller_id %}
+    <form method="post" action="{% url 'catalog:sold_visibility' order.product_id %}">
+        {% csrf_token %}
+        <input type="hidden" name="visible" value="{% if order.product.show_sold_publicly %}0{% else %}1{% endif %}">
+        <button type="submit" class="btn btn-secondary">{% if order.product.show_sold_publicly %}从主页隐藏{% else %}在主页公开{% endif %}</button>
+    </form>
+    {% endif %}
     {% include 'orders/_actions.html' %}
 </article>
 {% empty %}<div class="empty-state"><h2>还没有相关订单</h2><p>找到心仪的闲置，预约一次校园面交吧。</p><a href="{% url 'catalog:product_list' %}">浏览商品</a></div>{% endfor %}

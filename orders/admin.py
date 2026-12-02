@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Order
+from .models import Order, Review
 
 
 @admin.register(Order)
@@ -24,4 +24,18 @@ class OrderAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
+        return False
+
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("id", "order", "author", "recipient", "stars", "hidden")
+    list_filter = ("hidden", "stars")
+    readonly_fields = ("order", "author", "recipient", "stars", "body", "created_at")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

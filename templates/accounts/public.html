@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{% firstof member.account_profile.nickname member.username %}的主页 - 青邻集{% endblock %}
+{% block content %}
+<section class="card member-header">
+<h1>{% include 'accounts/_identity.html' %}</h1>
+<p class="product-meta">{{ member.date_joined|date:"Y年n月" }}加入青邻集</p>
+{% include 'accounts/_reputation.html' %}
+{% for label, value in member.account_profile.public_details %}<p><strong>{{ label }}</strong> · {{ value|linebreaksbr }}</p>{% endfor %}
+</section>
+<section class="features"><h2>正在出售</h2><div class="product-grid">
+{% for product in on_sale %}{% include 'market/_product_card.html' %}{% empty %}<p>暂无在售商品</p>{% endfor %}
+</div>{% include 'accounts/_member_pages.html' with page=on_sale page_key='sale' %}</section>
+<section class="features"><h2>公开已售商品</h2><div class="product-grid">
+{% for product in sold %}{% include 'market/_product_card.html' %}{% empty %}<p>暂无公开的已售商品</p>{% endfor %}
+</div>{% include 'accounts/_member_pages.html' with page=sold page_key='sold' %}</section>
+<section class="features"><h2>收到的评价</h2>
+{% for review in reviews %}<article class="card">
+{% include 'accounts/_identity.html' with member=review.author linked=True %}
+{% if review.stars %}<span class="status-badge" aria-label="{{ review.stars }} 星">★ {{ review.stars }}</span>{% endif %}
+<p>{{ review.body|linebreaksbr }}</p></article>{% empty %}<p>暂无文字评价</p>{% endfor %}
+{% include 'accounts/_member_pages.html' with page=reviews page_key='reviews' %}</section>
+{% endblock %}

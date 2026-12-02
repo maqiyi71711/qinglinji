@@ -7,7 +7,7 @@ from django.urls import reverse_lazy
 from django.utils.translation import override
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .forms import ChangePasswordForm, LoginForm, ProfileForm, RegistrationForm
+from .forms import ChangePasswordForm, LoginForm, RegistrationForm
 
 
 class ChineseFormMixin:
@@ -56,19 +56,3 @@ def register(request):
 @require_safe
 def profile(request):
     return render(request, "accounts/profile.html")
-
-
-@login_required
-@require_http_methods(["GET", "POST"])
-def profile_edit(request):
-    with override("zh-hans"):
-        form = ProfileForm(
-            request.POST if request.method == "POST" else None, instance=request.user
-        )
-        if request.method == "POST" and form.is_valid():
-            form.save(commit=False).save(update_fields=["first_name", "email"])
-            messages.success(request, "个人资料已更新。")
-            return redirect("accounts:profile")
-        return render(request, "accounts/form.html", {
-            "form": form, "heading": "编辑资料", "submit_label": "保存资料",
-        })

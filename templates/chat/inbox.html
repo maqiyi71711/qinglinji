@@ -3,9 +3,10 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'chat/chat.css' %}">{% endblock %}
 {% block content %}<div class="chat-page"><div class="page-header"><h1>消息中心</h1><a href="{% url 'catalog:product_list' %}">继续逛逛</a></div>
 <div data-sync-region>
+{% include 'chat/_notices.html' %}
 {% for conversation in page_obj %}<a class="card conversation-card" href="{% url 'chat:detail' conversation.pk %}">
 {% if conversation.product.image %}<img class="chat-thumb" src="{{ conversation.product.image.url }}?w=480" alt="{{ conversation.product.title }}" loading="lazy">{% endif %}
-<div><h2>{% if user.pk == conversation.buyer_id %}{{ conversation.seller.username }}{% else %}{{ conversation.buyer.username }}{% endif %}
+<div><h2>{% if user.pk == conversation.buyer_id %}{% firstof conversation.seller.account_profile.nickname conversation.seller.username %}{% else %}{% firstof conversation.buyer.account_profile.nickname conversation.buyer.username %}{% endif %}
 {% if conversation.unread %}<span class="status-badge status-pending">{{ conversation.unread }} 条未读</span>{% endif %}</h2>
 <p>{{ conversation.product.title }} · ¥{{ conversation.product.price }}</p><p class="product-meta">{% if conversation.last_kind == 'IMAGE' %}[图片] {% elif conversation.last_kind == 'PRICE_CHANGE' %}[价格变动] {% endif %}{{ conversation.last_text|default_if_none:'开始聊聊这件商品吧'|truncatechars:70 }}</p>
 <time class="product-meta">{{ conversation.last_time|default:conversation.created_at|date:'m-d H:i' }}</time></div></a>

@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="actions pagination" aria-label="分页">
+{% if page.has_previous %}<a href="?{{ page_key }}={{ page.previous_page_number }}">上一页</a>{% endif %}
+<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a href="?{{ page_key }}={{ page.next_page_number }}">下一页</a>{% endif %}
+</nav>
+{% endif %}

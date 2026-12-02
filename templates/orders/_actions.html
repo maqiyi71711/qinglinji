@@ -1,5 +1,7 @@
 <div class="actions order-actions">
+{% if order.status == 'COMPLETED' %}<a class="btn btn-secondary" href="{% url 'orders:review' order.pk %}">评价交易</a>{% endif %}
 {% if order.status == 'PENDING' and user.pk == order.product.seller_id %}
+<form method="post" action="{% url 'orders:reject' order.pk %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">拒绝预约</button></form>
 <form method="post" action="{% url 'orders:confirm' id=order.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">确认面交预约</button></form>
 {% endif %}
 {% if order.status == 'CONFIRMED' and user.pk == order.buyer_id %}

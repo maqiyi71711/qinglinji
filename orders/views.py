@@ -10,12 +10,12 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from market.models import Product
 from .forms import ReservationForm
 from .models import Order
-from .services import TradeConflict, reserve, transition
+from .services import ACTIVE, TradeConflict, reserve, transition
 from .quotes import price_quote, quote_price
 
 
 def related_orders(user):
-    return Order.objects.select_related("product__seller", "buyer").filter(
+    return Order.objects.select_related("product__seller__account_profile", "buyer__account_profile").filter(
         Q(buyer=user) | Q(product__seller=user))
 
 
@@ -66,11 +66,20 @@ def create(request, product_id):
 @login_required
 @require_safe
 def order_list(request):
-    tab = "selling" if request.GET.get("tab") == "selling" else "buying"
+    tab = request.GET.get("tab", "active")
     orders = related_orders(request.user)
-    orders = orders.filter(product__seller=request.user) if tab == "selling" else orders.filter(buyer=request.user)
-    page = Paginator(orders.order_by("-created_at", "-pk"), 12).get_page(request.GET.get("page"))
-    return render(request, "orders/list.html", {"page_obj": page, "tab": tab})
+    filters = {
+        "buying": Q(status="COMPLETED", buyer=request.user),
+        "sold": Q(status="COMPLETED", product__seller=request.user),
+        "active": Q(status__in=ACTIVE),
+        "cancelled": Q(status="CANCELLED"),
+        "selling": Q(product__seller=request.user),
+    }
+    if tab not in filters:
+        tab = "active"
+    pending = orders.filter(status="PENDING", product__seller=request.user).count()
+    page = Paginator(orders.filter(filters[tab]).order_by("-updated_at", "-pk"), 12).get_page(request.GET.get("page"))
+    return render(request, "orders/list.html", {"page_obj": page, "tab": tab, "pending": pending})
 
 
 @login_required
@@ -89,6 +98,7 @@ def change(request, id, action):
     except (IntegrityError, OperationalError) as exc:
         return render(request, "orders/conflict.html", {"order": order, "error": database_message(exc)}, status=409)
     messages.success(request, {"confirm": "已确认预约，请按时面交。", "complete": "交易已完成，商品已售出。",
+                              "reject": "已拒绝预约，商品已恢复在售。",
                               "cancel": "预约已取消，商品已恢复在售。"}[action])
     return redirect("orders:detail", id=id)
 
@@ -109,3 +119,9 @@ def complete(request, id):
 @require_POST
 def cancel(request, id):
     return change(request, id, "cancel")
+
+
+@login_required
+@require_POST
+def reject(request, id):
+    return change(request, id, "reject")

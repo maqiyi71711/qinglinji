@@ -9,9 +9,10 @@
 <div class="profile-grid">
     <section class="card">
         <h2>个人资料</h2>
+        {% include 'accounts/_identity.html' with member=user linked=True %}
         <dl class="profile-details">
             <dt>用户名</dt><dd>{{ user.username }}</dd>
-            <dt>显示姓名</dt><dd>{{ user.first_name|default:"未填写" }}</dd>
+            <dt>真实姓名</dt><dd>{{ user.first_name|default:"未填写" }}</dd>
             <dt>邮箱</dt><dd>{{ user.email|default:"未填写" }}</dd>
         </dl>
         <div class="actions">
@@ -24,7 +25,11 @@
         {% order_url 'list' as order_list %}
         <div class="actions">
             <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">我的商品</a>
-            {% if order_list %}<a class="btn btn-secondary" href="{{ order_list }}">我的订单</a>
+            {% if order_list %}
+            <a class="btn btn-secondary" href="{{ order_list }}?tab=buying">我买到的</a>
+            <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}?state=active">正在卖的</a>
+            <a class="btn btn-secondary" href="{{ order_list }}?tab=sold">已经卖掉</a>
+            <a class="btn btn-secondary" href="{{ order_list }}">进行中的预约</a>
             {% else %}<span class="product-meta">订单功能接入后开放</span>{% endif %}
         </div>
     </section>

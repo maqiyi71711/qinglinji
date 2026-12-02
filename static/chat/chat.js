@@ -83,7 +83,7 @@
         const through=cursor;
         try {
             const data=await request(root.dataset.read,{method:'POST',headers:{'X-CSRFToken':token(),'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({through})});
-            readThrough=through; document.querySelectorAll('[data-unread-count]').forEach(node=>node.textContent=data.unread || '');
+            readThrough=through;
         } finally {reading=false;}
     }
     const schedule=()=>{ clearTimeout(timer); if(!document.hidden && !history) timer=setTimeout(poll,catchingUp && !failures ? 1000 : Math.max(retry,Math.min(120000,interval*2**failures))); };
@@ -95,7 +95,7 @@
             const price=root.querySelector('[data-chat-price]'), status=root.querySelector('[data-chat-status]');
             if(price.textContent!=='¥'+data.product.price) price.textContent='¥'+data.product.price;
             if(status.textContent!==data.product.status) status.textContent=data.product.status;
-            document.querySelectorAll('[data-unread-count]').forEach(node=>node.textContent=data.unread || '');
+            document.querySelectorAll('[data-unread-count]').forEach(node=>node.textContent=((data.unread || 0) + (data.trade_unread || 0)) || '');
             await markRead(); failures=0;retry=0;if(!sending)feedback.textContent='自动同步 · 支持文字和图片';
             catchingUp = data.more;
         } catch(error) { failures=Math.min(3,failures+1);feedback.textContent=error.message; }

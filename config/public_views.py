@@ -7,15 +7,21 @@ from django.http import Http404, HttpResponse, HttpResponseNotModified
 from django.views.decorators.http import require_safe
 from PIL import Image, UnidentifiedImageError
 from market.models import Product
+from accounts.models import Profile
 
 
 @require_safe
-def product_image(request, name):
+def product_image(request, name, product_prefix=False):
+    if product_prefix:
+        name = f"products/{name}"
     # Only a currently referenced product image, with the same off-shelf visibility.
-    visible = Q(status__in=("ON_SALE", "RESERVED", "SOLD"))
+    visible = Q(status__in=("ON_SALE", "RESERVED")) | Q(status="SOLD", show_sold_publicly=True)
     if request.user.is_authenticated:
-        visible |= Q(seller=request.user)
-    if not Product.objects.filter(visible, image=name).exists():
+        visible |= Q(seller=request.user) | Q(status="SOLD", orders__status="COMPLETED", orders__buyer=request.user)
+    if not (
+        Product.objects.filter(visible, image=name).exists()
+        or Profile.objects.filter(avatar=name, user__is_active=True).exists()
+    ):
         raise Http404
     root = Path(settings.MEDIA_ROOT).resolve()
     path = (root / name).resolve()
@@ -30,7 +36,7 @@ def product_image(request, name):
         if request.headers.get("If-None-Match") == etag:
             response = HttpResponseNotModified()
             response["ETag"] = etag
-            response["Cache-Control"] = "private, max-age=300"
+            response["Cache-Control"] = "private, no-cache, max-age=0, must-revalidate"
             return response
         with Image.open(path) as source:
             if source.format not in ("JPEG", "PNG", "WEBP") or source.width * source.height > 20_000_000:
@@ -45,6 +51,6 @@ def product_image(request, name):
     response = HttpResponse(output.getvalue(), content_type="image/jpeg")
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    response["Cache-Control"] = "private, max-age=300"
+    response["Cache-Control"] = "private, no-cache, max-age=0, must-revalidate"
     response["ETag"] = etag
     return response

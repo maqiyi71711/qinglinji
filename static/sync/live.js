@@ -40,7 +40,7 @@
             }
             if (!response.ok) throw new Error('network');
             const data = await response.json();
-            document.querySelectorAll('[data-unread-count]').forEach(node => {node.textContent = data.unread || '';});
+            document.querySelectorAll('[data-unread-count]').forEach(node => {node.textContent = ((data.unread || 0) + (data.trade_unread || 0)) || '';});
             if (data.changed) {
                 const fresh = new DOMParser().parseFromString(data.html, 'text/html');
                 const oldRegions = [...document.querySelectorAll('[data-sync-region]')];

@@ -5,6 +5,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from market import views_catalog
+from .public_views import product_image
 
 
 urlpatterns = [
@@ -29,6 +30,7 @@ urlpatterns = [
 
 # 开发环境下访问上传图片
 if settings.DEBUG:
+    urlpatterns += [path("media/products/<path:name>", product_image, {"product_prefix": True})]
     urlpatterns += static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,

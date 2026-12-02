@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from market.models import Product
+from orders.alerts import notice_url, notices_for, unread_count
 from .forms import MessageForm
 from .models import Message
 from .services import ChatConflict, RateLimited, conversations_for, send_message, start_conversation, unread_for
@@ -68,7 +69,18 @@ def start(request, product_id):
 @require_GET
 def inbox(request):
     page = Paginator(conversation_list(request.user), 20).get_page(request.GET.get("page"))
-    return render(request, "chat/inbox.html", {"page_obj": page})
+    notices = Paginator(notices_for(request.user).select_related("order__product", "conversation__product"), 12)
+    return render(request, "chat/inbox.html", {
+        "page_obj": page, "notices": notices.get_page(request.GET.get("alerts")),
+    })
+
+
+@login_required
+@require_POST
+def open_notice(request, id):
+    notice = get_object_or_404(notices_for(request.user), pk=id)
+    notices_for(request.user).filter(pk=id, read_at__isnull=True).update(read_at=timezone.now())
+    return redirect(notice_url(notice))
 
 
 @never_cache
@@ -124,7 +136,7 @@ def updates(request, id):
     batch = list(conversation.messages.filter(pk__gt=after).order_by("pk")[:51])
     product = conversation.product
     return JsonResponse({"messages": [serialize(m, request.user) for m in batch[:50]], "more": len(batch)>50,
-        "unread": unread_for(request.user).count(),
+        "unread": unread_for(request.user).count(), "trade_unread": unread_count(request.user),
         "product": {"price": str(product.price), "status": product.get_status_display()}})
 
 
@@ -147,7 +159,7 @@ def read(request, id):
 def badge(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "请先登录。"}, status=401)
-    return JsonResponse({"unread": unread_for(request.user).count()})
+    return JsonResponse({"unread": unread_for(request.user).count(), "trade_unread": unread_count(request.user)})
 
 
 @login_required

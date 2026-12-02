@@ -6,6 +6,13 @@
     <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
 </div>
 <div data-sync-region>
+<nav class="actions order-tabs" aria-label="商品状态">
+    <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">全部</a>
+    <a class="btn btn-secondary" href="?state=active">在售及已预订</a>
+    <a class="btn btn-secondary" href="?state=off">已下架</a>
+    <a class="btn btn-secondary" href="?state=sold">已售出</a>
+    {% url 'chat:inbox' as inbox_url %}{% if inbox_url %}<a class="btn btn-secondary" href="{{ inbox_url }}">查看咨询</a>{% endif %}
+</nav>
 {% if page_obj.object_list %}
 <div class="product-grid">
     {% for product in page_obj %}
