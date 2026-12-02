@@ -9,7 +9,8 @@ def live_sync(request):
     kind = {"home": "home", "catalog:product_list": "products", "market:list": "products",
             "catalog:textbook_list": "textbooks", "market:textbook_list": "textbooks",
             "catalog:product_detail": "product", "market:detail": "product",
-            "orders:list": "orders", "orders:detail": "order"}.get(match.view_name)
+            "orders:list": "orders", "orders:detail": "order",
+            "catalog:product_selling": "selling"}.get(match.view_name)
     if match.view_name in ("catalog:product_mine", "market:mine"):
         kind = "mine"
     if match.view_name == "chat:inbox":

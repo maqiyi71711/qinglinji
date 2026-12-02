@@ -12,6 +12,9 @@ function fixture(interval = 10, badgeOnly = false, withImage = false) {
     let sequence = 0, nonce = 0;
     const badge = {dataset: {interval, url: '/chat/badge/'}, textContent: ''};
     const feedback = {}, price = {textContent: '¥59.00'}, status = {textContent: '在售'};
+    let reviewRenders = 0;
+    const reviews = {dataset: {chatReviews: 'empty'}, hidden: true,
+        set innerHTML(value) {this.html = value; reviewRenders++;}};
     const input = {value: ''}, submit = {};
     const fileInput={files:[],value:'',addEventListener(name,fn){events.fileChange=fn;}}, selection={hidden:true}, preview={},cancel={addEventListener(name,fn){events.cancelImage=fn;}};
     const form = {elements: {content: input, client_id: {value: ''}, csrfmiddlewaretoken: {value: 'csrf'}},
@@ -23,7 +26,7 @@ function fixture(interval = 10, badgeOnly = false, withImage = false) {
         addEventListener: () => {}};
     if(withImage)form.elements.image=fileInput;
     const root = {dataset: {cursor: '0', interval, updates: '/chat/1/updates/', read: '/chat/1/read/'},
-        querySelector: selector => ({'[data-chat-log]': log, form, '[data-chat-feedback]': feedback,
+        querySelector: selector => ({'[data-chat-log]': log, form, '[data-chat-feedback]': feedback, '[data-chat-reviews]': reviews,
             '[data-chat-price]': price, '[data-chat-status]': status,'[data-chat-selection]':selection,
             '[data-chat-preview]':preview,'[data-chat-cancel]':cancel})[selector]};
     const document = {hidden: false, body: {dataset: {}},
@@ -44,7 +47,8 @@ function fixture(interval = 10, badgeOnly = false, withImage = false) {
         }};
     const source = badgeOnly ? badgeSource : chatSource;
     vm.runInNewContext(source, context);
-    return {context, source, timers, events, document, root, badge, feedback, input, form, nodes, requests,fileInput,selection,
+    return {context, source, timers, events, document, root, badge, feedback, input, form, nodes, requests,fileInput,selection,reviews,
+        reviewRenders() {return reviewRenders;},
         reply(data, status = 200, retry = '45') {replies.push({ok: status === 200, status,
             headers: {get: () => retry}, json: async () => data});},
         queue(reply) {replies.push(reply);},
@@ -98,5 +102,21 @@ function fixture(interval = 10, badgeOnly = false, withImage = false) {
     image.fileInput.files=[{...file}];image.events.fileChange();image.queue(new Error('offline'));await image.send();
     assert.notEqual(image.requests.at(-1).options.body.client_id,imageNonce,'different selection uses a new nonce');
     image.events.cancelImage();assert.equal(image.selection.hidden,true);assert.equal(image.input.value,'image caption');
+    const reviewChat = fixture(4);
+    reviewChat.input.value = '互评更新时保留聊天草稿';
+    const update = {messages: [], more: false, product: {price: '49.00', status: '已售出'},
+        reviews: {version: 'published', html: '<article data-review-order="1">已互评</article>'}};
+    reviewChat.reply(update); await reviewChat.tick();
+    assert.match(reviewChat.requests.at(-1).url, /reviews=empty/);
+    assert.equal(reviewChat.reviews.hidden, false);
+    assert.equal(reviewChat.reviews.html, update.reviews.html);
+    reviewChat.reply(update); await reviewChat.tick();
+    assert.match(reviewChat.requests.at(-1).url, /after=0&reviews=published/);
+    assert.equal(reviewChat.reviewRenders(), 1, 'the same review snapshot does not render twice');
+    assert.equal(reviewChat.input.value, '互评更新时保留聊天草稿');
+    reviewChat.reply({...update, reviews: {version: 'moderated', html: ''}}); await reviewChat.tick();
+    assert.equal(reviewChat.reviews.hidden, true);
+    assert.equal(reviewChat.reviews.html, '');
+    console.log('PASS: review snapshots publish once, preserve the draft and cursor, and reflect moderation');
     console.log('PASS: chat/badge 10s/4s, duplicate guard, hidden/resume, no overlap, 429/network backoff, recovery, draft and retry nonce');
 })().catch(error => {console.error(error); process.exitCode = 1;});

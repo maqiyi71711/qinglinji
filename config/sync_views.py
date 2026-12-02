@@ -17,12 +17,12 @@ from market import views_manage
 @never_cache
 @require_GET
 def snapshot(request, kind, id=None):
-    if (kind.startswith("order") or kind in ("mine", "inbox")) and not request.user.is_authenticated:
+    if (kind.startswith("order") or kind in ("mine", "selling", "inbox")) and not request.user.is_authenticated:
         return JsonResponse({"error": "请重新登录后继续同步。"}, status=401)
     views = {"home": views_catalog.home, "products": views_catalog.product_list,
              "textbooks": views_catalog.textbook_list, "product": views_catalog.product_detail,
              "orders": order_views.order_list, "order": order_views.detail,
-             "mine": views_manage.product_mine, "inbox": chat_views.inbox}
+             "mine": views_manage.product_mine, "selling": views_manage.product_selling, "inbox": chat_views.inbox}
     view = views.get(kind)
     if view is None or (kind in ("product", "order")) != (id is not None):
         return JsonResponse({"error": "同步页面不存在。"}, status=404)
@@ -32,7 +32,7 @@ def snapshot(request, kind, id=None):
     page_request.GET.pop("revision", None)
     paths = {"home": "/", "products": "/products/", "textbooks": "/products/textbooks/",
              "product": f"/products/{id}/", "orders": "/orders/", "order": f"/orders/{id}/",
-             "mine": "/products/mine/", "inbox": "/chat/"}
+             "mine": "/products/mine/", "selling": "/products/selling/", "inbox": "/chat/"}
     page_request.path = page_request.path_info = paths[kind]
     page_request.resolver_match = resolve(paths[kind])
     response = view(page_request, **({"pk": id} if kind == "product" else {"id": id} if kind == "order" else {}))

@@ -6,7 +6,7 @@
 <nav class="actions order-tabs" aria-label="订单分类">
     <a class="btn {% if tab == 'active' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=active">进行中的预约{% if pending %} · {{ pending }} 待确认{% endif %}</a>
     <a class="btn {% if tab == 'buying' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=buying">我买到的</a>
-    <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">正在卖的</a>
+    <a class="btn btn-secondary" href="{% url 'catalog:product_selling' %}">正在卖的</a>
     <a class="btn {% if tab == 'sold' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=sold">已经卖掉</a>
     <a class="btn {% if tab == 'cancelled' %}btn-primary{% else %}btn-secondary{% endif %}" href="?tab=cancelled">已取消</a>
 </nav>
