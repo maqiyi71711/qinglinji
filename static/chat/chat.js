@@ -4,6 +4,7 @@
     if (!root || root.dataset.started) return;
     root.dataset.started = 'true';
     const log = root.querySelector('[data-chat-log]'), form = root.querySelector('form');
+    const reviews = root.querySelector('[data-chat-reviews]');
     const input = form.elements.content, submit = form.querySelector('button[type="submit"]'), feedback = root.querySelector('[data-chat-feedback]');
     const fileInput=form.elements.image, selection=root.querySelector('[data-chat-selection]'), preview=root.querySelector('[data-chat-preview]');
     const cancelImage=root.querySelector('[data-chat-cancel]'), lightbox=root.querySelector('[data-chat-lightbox]');
@@ -90,8 +91,15 @@
     async function poll() {
         if(running || document.hidden || history) return; running=true;
         try {
-            const data=await request(root.dataset.updates+'?after='+cursor);
+            const params = new URLSearchParams({after: cursor, reviews: reviews.dataset.chatReviews});
+            const data=await request(root.dataset.updates+'?'+params);
             data.messages.forEach(message=>{add(message);cursor=Math.max(cursor,message.id);});
+            if (data.reviews && data.reviews.version !== reviews.dataset.chatReviews) {
+                // The fragment uses the same autoescaped Django template as the first page.
+                reviews.innerHTML = data.reviews.html;
+                reviews.hidden = !data.reviews.html;
+                reviews.dataset.chatReviews = data.reviews.version;
+            }
             const price=root.querySelector('[data-chat-price]'), status=root.querySelector('[data-chat-status]');
             if(price.textContent!=='¥'+data.product.price) price.textContent='¥'+data.product.price;
             if(status.textContent!==data.product.status) status.textContent=data.product.status;

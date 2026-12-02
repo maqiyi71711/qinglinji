@@ -9,11 +9,13 @@ from django.db import IntegrityError, OperationalError
 from django.db.models import Count, OuterRef, Q, Subquery
 from django.http import Http404, HttpResponse, HttpResponseNotModified, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from market.models import Product
 from orders.alerts import notice_url, notices_for, unread_count
+from orders.review_visibility import published_reviews
 from .forms import MessageForm
 from .models import Message
 from .services import ChatConflict, RateLimited, conversations_for, send_message, start_conversation, unread_for
@@ -43,6 +45,21 @@ def serialize(message, user):
         data.update(title=message.product_title, old_price=str(message.old_price), new_price=str(message.new_price),
                     product_url=f'/products/{message.conversation.product_id}/')
     return data
+
+
+def review_snapshot(conversation):
+    reviews = published_reviews().filter(
+        order__product_id=conversation.product_id,
+        order__buyer_id=conversation.buyer_id,
+        order__product__seller_id=conversation.seller_id,
+    ).order_by("-order_id", "pk")
+    events = {}
+    for review in reviews:
+        directions = events.setdefault(review.order_id, {})
+        role = "buyer" if review.author_id == conversation.buyer_id else "seller"
+        directions[role] = review
+    html = render_to_string("chat/_reviews.html", {"events": events}).strip()
+    return {"html": html, "version": hashlib.sha256(html.encode()).hexdigest()}
 
 
 def busy(exc):
@@ -96,6 +113,7 @@ def detail(request, id):
     older = bool(history) and conversation.messages.filter(pk__lt=history[0].pk).exists()
     return render(request, "chat/detail.html", {"conversation": conversation, "history": history,
         "older": older, "form": MessageForm(initial={"client_id": uuid.uuid4()}),
+        "review_snapshot": review_snapshot(conversation),
         "chat_cursor": history[-1].pk if history else 0,
         "chat_interval": getattr(settings, "SYNC_INTERVAL_SECONDS", 4), "history_mode": bool(before)})
 
@@ -135,9 +153,13 @@ def updates(request, id):
     after = number(request.GET.get("after"))
     batch = list(conversation.messages.filter(pk__gt=after).order_by("pk")[:51])
     product = conversation.product
-    return JsonResponse({"messages": [serialize(m, request.user) for m in batch[:50]], "more": len(batch)>50,
+    data = {"messages": [serialize(m, request.user) for m in batch[:50]], "more": len(batch)>50,
         "unread": unread_for(request.user).count(), "trade_unread": unread_count(request.user),
-        "product": {"price": str(product.price), "status": product.get_status_display()}})
+        "product": {"price": str(product.price), "status": product.get_status_display()}}
+    snapshot = review_snapshot(conversation)
+    if request.GET.get("reviews") != snapshot["version"]:
+        data["reviews"] = snapshot
+    return JsonResponse(data)
 
 
 @never_cache

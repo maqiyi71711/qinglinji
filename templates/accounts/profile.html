@@ -1,37 +1,61 @@
 {% extends 'base.html' %}
-{% load market_links %}
 {% block title %}个人中心 - 青邻集{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1>个人中心</h1>
     <a class="btn btn-primary" href="{% url 'catalog:product_create' %}">发布闲置</a>
 </div>
-<div class="profile-grid">
-    <section class="card">
+<div class="profile-grid profile-dashboard">
+    <section class="card profile-personal">
         <h2>个人资料</h2>
         {% include 'accounts/_identity.html' with member=user linked=True %}
         <dl class="profile-details">
             <dt>用户名</dt><dd>{{ user.username }}</dd>
             <dt>真实姓名</dt><dd>{{ user.first_name|default:"未填写" }}</dd>
             <dt>邮箱</dt><dd>{{ user.email|default:"未填写" }}</dd>
+            {% for label, value in details %}<dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd>{% endfor %}
         </dl>
         <div class="actions">
-            <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">编辑资料</a>
+            <a class="btn btn-secondary" href="{% url 'accounts:profile_edit' %}">编辑资料与隐私</a>
             <a class="btn btn-secondary" href="{% url 'accounts:password_change' %}">修改密码</a>
         </div>
-    </section>
-    <section class="card">
-        <h2>我的交易</h2>
-        {% order_url 'list' as order_list %}
-        <div class="actions">
+        <nav class="actions profile-management" aria-label="商品管理">
+            <a class="btn btn-primary" href="{% url 'catalog:product_selling' %}">正在卖的</a>
             <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}">我的商品</a>
-            {% if order_list %}
-            <a class="btn btn-secondary" href="{{ order_list }}?tab=buying">我买到的</a>
-            <a class="btn btn-secondary" href="{% url 'catalog:product_mine' %}?state=active">正在卖的</a>
-            <a class="btn btn-secondary" href="{{ order_list }}?tab=sold">已经卖掉</a>
-            <a class="btn btn-secondary" href="{{ order_list }}">进行中的预约</a>
-            {% else %}<span class="product-meta">订单功能接入后开放</span>{% endif %}
+        </nav>
+    </section>
+    <section class="card profile-reviews">
+        <div class="page-header">
+            <h2>我收到的评价</h2>
+            <span class="status-badge">{{ page_obj.paginator.count }} 条评价</span>
         </div>
+        {% if rating != None %}<p>平均评分 <strong class="price">★ {{ rating|floatformat:1 }} / 5</strong></p>
+        {% elif page_obj %}<p class="product-meta">暂无星级评分</p>{% endif %}
+        {% for review in page_obj %}
+        <article class="received-review">
+            <header class="product-summary">
+                {% include 'accounts/_identity.html' with member=review.author linked=True %}
+                {% if review.stars %}<strong class="price">★ {{ review.stars }} / 5</strong>{% endif %}
+            </header>
+            {% if review.body %}<p class="received-review-body">{{ review.body }}</p>{% endif %}
+            {% with product=review.order.product %}
+            <div class="received-review-product">
+                {% if product.image %}
+                {% if product.status == 'ON_SALE' or product.status == 'RESERVED' or product.status == 'SOLD' and product.show_sold_publicly %}
+                <img src="{{ product.image.url }}?w=480" width="48" height="48" alt="" loading="lazy">
+                {% endif %}
+                {% endif %}
+                <div>
+                    <strong>{{ product.title|default:"历史交易商品" }}</strong>
+                    <p class="product-meta">我的身份：{% if review.order.buyer_id == user.pk %}买家{% else %}卖家{% endif %} ·
+                        <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"Y-m-d H:i" }}</time>
+                    </p>
+                </div>
+            </div>
+            {% endwith %}
+        </article>
+        {% empty %}<p class="empty-state">暂无收到的评价</p>{% endfor %}
+        {% include 'market/_pagination.html' %}
     </section>
 </div>
 {% endblock %}

@@ -2,12 +2,18 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
+from django.core.paginator import Paginator
+from django.db.models import Avg
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import override
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from orders.review_visibility import published_reviews
+
 from .forms import ChangePasswordForm, LoginForm, RegistrationForm
+from .models import Profile
 
 
 class ChineseFormMixin:
@@ -53,6 +59,15 @@ def register(request):
 
 
 @login_required
+@never_cache
 @require_safe
 def profile(request):
-    return render(request, "accounts/profile.html")
+    reviews = published_reviews().filter(recipient=request.user)
+    rating = reviews.aggregate(average=Avg("stars"))["average"]
+    page = Paginator(reviews.select_related("author__account_profile", "order__product"), 12)
+    record = getattr(request.user, "account_profile", None)
+    details = [(label, getattr(record, field)) for field, label in Profile.PUBLIC_FIELDS.items()
+               if record and field != "first_name" and getattr(record, field)]
+    return render(request, "accounts/profile.html", {
+        "details": details, "rating": rating, "page_obj": page.get_page(request.GET.get("page")),
+    })

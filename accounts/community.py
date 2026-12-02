@@ -16,7 +16,8 @@ from django.views.decorators.http import require_http_methods, require_safe
 from PIL import Image, ImageOps
 
 from market.models import Product
-from orders.models import Order, Review
+from orders.models import Order
+from orders.review_visibility import published_reviews
 from .forms import ProfileForm
 from .models import Profile
 
@@ -97,9 +98,11 @@ def member_stats():
     completed = Order.objects.filter(status="COMPLETED").filter(
         Q(buyer=OuterRef("pk")) | Q(product__seller=OuterRef("pk"))
     ).order_by().annotate(group=Value(1)).values("group").annotate(total=Count("pk"))
+    scores = published_reviews().filter(recipient_id=OuterRef("pk"), stars__isnull=False)
+    scores = scores.order_by().values("recipient_id").annotate(rating=Avg("stars"), total=Count("pk"))
     return User.objects.filter(is_active=True).select_related("account_profile").annotate(
-        rating=Avg("received_reviews__stars", filter=Q(received_reviews__hidden=False)),
-        score_count=Count("received_reviews__stars", filter=Q(received_reviews__hidden=False)),
+        rating=Subquery(scores.values("rating")),
+        score_count=Coalesce(Subquery(scores.values("total")), 0),
         trade_count=Coalesce(Subquery(completed.values("total")[:1]), 0, output_field=IntegerField()),
     )
 
@@ -108,7 +111,7 @@ def member_stats():
 def public_profile(request, pk):
     member = get_object_or_404(member_stats(), pk=pk)
     products = Product.objects.filter(seller=member).select_related("seller__account_profile").order_by("-created_at", "-pk")
-    reviews = Review.objects.filter(recipient=member, hidden=False).exclude(body="").select_related("author__account_profile")
+    reviews = published_reviews().filter(recipient=member).exclude(body="").select_related("author__account_profile")
     return render(request, "accounts/public.html", {
         "member": member,
         "on_sale": Paginator(products.filter(status="ON_SALE"), 12).get_page(request.GET.get("sale")),

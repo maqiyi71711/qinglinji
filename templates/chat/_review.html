@@ -1,0 +1,7 @@
+{% if review %}
+    {% if review.stars %}<p class="price">★ {{ review.stars }} / 5</p>{% endif %}
+    {% if review.body %}<p>{{ review.body }}</p>{% endif %}
+    <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'Y-m-d H:i' }}</time>
+{% else %}
+    <p class="product-meta">此评价已屏蔽</p>
+{% endif %}

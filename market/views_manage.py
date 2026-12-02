@@ -3,11 +3,15 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.db import OperationalError
+from django.db.models import Count, OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
+
+from orders.models import Order
+from orders.services import ACTIVE
 
 from .forms import ProductForm
 from .models import Product
@@ -101,6 +105,26 @@ def product_mine(request):
 
 
 @login_required
+@require_safe
+def product_selling(request):
+    products = _seller_products(request).filter(status__in=(ON_SALE, "RESERVED"))
+    counts = dict(products.order_by().values("status").annotate(total=Count("pk")).values_list("status", "total"))
+    states = {"on-sale": ON_SALE, "reserved": "RESERVED"}
+    state = request.GET.get("state", "")
+    if state in states:
+        products = products.filter(status=states[state])
+    else:
+        state = ""
+    active_orders = Order.objects.filter(product_id=OuterRef("pk"), status__in=ACTIVE).order_by("-pk")
+    products = products.annotate(active_order_id=Subquery(active_orders.values("pk")[:1])).order_by("-updated_at", "-pk")
+    page = Paginator(products, 12).get_page(request.GET.get("page"))
+    return render(request, "market/manage/selling.html", {
+        "page_obj": page, "state": state,
+        "on_sale_count": counts.get(ON_SALE, 0), "reserved_count": counts.get("RESERVED", 0),
+    })
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 def product_edit(request, pk):
     product = get_object_or_404(_seller_products(request), pk=pk)
@@ -113,19 +137,20 @@ def _state_conflict(request):
     return render(request, "market/manage/conflict.html", status=409)
 
 
-def _change_status(request, pk, previous, target, success):
+def _change_status(request, pk, previous, target, success, destination="catalog:product_mine"):
     products = _seller_products(request)
     get_object_or_404(products.only("pk"), pk=pk)
     if not products.filter(pk=pk, status=previous).update(status=target, updated_at=timezone.now()):
         return _state_conflict(request)
     messages.success(request, success)
-    return redirect("catalog:product_mine")
+    return redirect(destination)
 
 
 @login_required
 @require_POST
 def product_off_shelf(request, pk):
-    return _change_status(request, pk, ON_SALE, OFF_SHELF, "商品已下架。")
+    destination = "catalog:product_selling" if request.POST.get("return_to") == "selling" else "catalog:product_mine"
+    return _change_status(request, pk, ON_SALE, OFF_SHELF, "商品已下架。", destination)
 
 
 @login_required

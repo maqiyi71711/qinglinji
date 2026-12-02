@@ -18,6 +18,7 @@ urlpatterns = [
     path("<int:pk>/price/", price_edit, name="product_price"),
     path("new/", views_manage.product_create, name="product_create"),
     path("mine/", views_manage.product_mine, name="product_mine"),
+    path("selling/", views_manage.product_selling, name="product_selling"),
     path("<int:pk>/edit/", views_manage.product_edit, name="product_edit"),
     path("<int:pk>/off-shelf/", views_manage.product_off_shelf, name="product_off_shelf"),
     path("<int:pk>/relist/", views_manage.product_relist, name="product_relist"),

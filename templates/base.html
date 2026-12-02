@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}青邻集{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=community-2">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=community-2.1">
     {% block extra_css %}{% endblock %}
 </head>
 <body{% if sync_url %} data-sync-url="{{ sync_url }}" data-sync-kind="{{ sync_kind }}" data-sync-interval="{{ sync_interval }}"{% endif %}>

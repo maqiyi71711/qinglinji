@@ -1,0 +1,16 @@
+{% for order_id, directions in events.items %}
+<article class="chat-message system" data-review-order="{{ order_id }}">
+    <div class="chat-bubble">
+        <h3 class="system-label">交易双方已完成互评</h3>
+        <p class="product-meta">订单 #{{ order_id }}</p>
+        <div class="chat-review-pair">
+            <section><h4>买家对卖家的评价</h4>
+            {% include 'chat/_review.html' with review=directions.buyer only %}
+            </section>
+            <section><h4>卖家对买家的评价</h4>
+            {% include 'chat/_review.html' with review=directions.seller only %}
+            </section>
+        </div>
+    </div>
+</article>
+{% endfor %}

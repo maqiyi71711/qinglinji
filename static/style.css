@@ -321,6 +321,21 @@ img { max-width: 100%; }
 .avatar-initial { display: inline-grid; place-items: center; width: 34px; height: 34px; background: var(--primary-light); color: var(--primary-hover); }
 .member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
 .member-header { overflow-wrap: anywhere; }
+.profile-dashboard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); align-items: start; }
+.profile-dashboard > section, .selling-grid .product-card { min-width: 0; overflow-wrap: anywhere; }
+.profile-management { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 18px; }
+.profile-reviews .page-header { margin: 0; }
+.profile-reviews h2 { margin: 0; }
+.received-review { border-top: 1px solid var(--border); padding: 16px 0; }
+.received-review-body { white-space: pre-wrap; }
+.received-review-product { display:flex; align-items:center; gap:10px; margin-top:12px; }
+.received-review-product img { flex:0 0 auto; border-radius:8px; object-fit:cover; }
+.received-review-product .product-meta { margin: 0; }
+.selling-filters { margin-bottom: 18px; }
+.selling-grid h2 { font-size: 1.125rem; margin: 0; }
+.selling-description { margin: 0; }
+.selling-grid .btn, .selling-filters .btn, .profile-dashboard .btn { min-height: 44px; }
+@media (max-width: 760px) { .profile-dashboard { grid-template-columns: minmax(0, 1fr); } }
 .trade-notices { margin-bottom: 18px; }
 .notice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; }
 .notice-link { background: transparent; border: 0; color: var(--primary-hover); font: inherit; cursor: pointer; text-decoration: underline; text-align: start; overflow-wrap: anywhere; min-width: 0; }

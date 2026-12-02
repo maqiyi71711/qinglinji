@@ -32,6 +32,13 @@
 .mine .chat-bubble { background:var(--primary-light); border-color:#c5dfcf; }
 .chat-bubble p { white-space:pre-wrap; margin:0 0 6px; }
 .chat-bubble time { font-size:12px; color:var(--muted); }
+.chat-reviews { max-height:42vh; overflow-y:auto; overscroll-behavior:contain; }
+.chat-reviews .chat-bubble { width:min(100%, 660px); min-width:0; }
+.chat-reviews .chat-bubble h3 { margin-top:0; }
+.chat-review-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:12px; }
+.chat-review-pair section { background:white; border-radius:8px; padding:12px; text-align:left; }
+.chat-review-pair h4 { margin:0 0 6px; }
+@media(max-width:550px) { .chat-review-pair { grid-template-columns:minmax(0, 1fr); } }
 .chat-history { display:block; padding:10px 0; text-align:center; }
 [data-chat-form] { margin-top:16px; padding:16px; border:1px solid var(--border); border-radius:12px; background:white; }
 [data-chat-form] textarea { min-height:80px; }

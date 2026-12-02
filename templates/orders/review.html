@@ -3,8 +3,8 @@
 {% block order_content %}
 <section class="card form-card">
 <h1>交易评价</h1><p>{{ order.product.title }} · {% include 'accounts/_identity.html' with linked=True %}</p>
-{% if recorded %}<p>你已评价这笔交易。</p>
-{% else %}<p class="product-meta">评分和文字均可选。提交的评价会公开展示。</p>
+{% if recorded %}<p>你已评价这笔交易。双方提交后才会公开评价。</p>
+{% else %}<p class="product-meta">评分和文字至少填写一项。双方提交后才会公开评价。</p>
 <form method="post">{% csrf_token %}{% include 'accounts/_fields.html' %}
 <button class="btn btn-primary">提交评价</button></form>{% endif %}
 <p><a href="{% url 'orders:detail' order.pk %}">返回订单</a></p>

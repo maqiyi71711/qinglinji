@@ -78,10 +78,13 @@ class IntegratedFlowTests(TestCase):
             with self.subTest(name=name):
                 self.assertIs(resolve(reverse(f"market:{name}", kwargs=args)).func, view)
 
-    def test_profile_and_navigation_link_to_order_center(self):
+    def test_navigation_keeps_order_center_after_profile_redesign(self):
         user = get_user_model().objects.create_user(username="nav_user")
         self.client.force_login(user)
-        self.assertContains(self.client.get(reverse("accounts:profile")), f'href="{reverse("orders:list")}"', count=2)
+        profile = self.client.get(reverse("accounts:profile"))
+        self.assertContains(profile, f'href="{reverse("orders:list")}"', count=1)
+        self.assertNotContains(profile, "我的交易")
+        self.assertContains(profile, "我收到的评价")
 
 
 class AdminSafetyTests(TestCase):

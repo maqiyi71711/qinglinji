@@ -8,6 +8,7 @@
 <div><h2>{{ conversation.product.title }}</h2><p><strong class="price" data-chat-price>¥{{ conversation.product.price }}</strong> <span class="status-badge" data-chat-status>{{ conversation.product.get_status_display }}</span></p>
 {% if conversation.product.status != 'OFF_SHELF' or user.pk == conversation.seller_id %}<a href="{% url 'catalog:product_detail' conversation.product_id %}">查看商品</a>{% endif %}
 {% if user.pk == conversation.seller_id and conversation.product.status == 'ON_SALE' %}<a href="{% url 'catalog:product_price' conversation.product_id %}">修改价格</a>{% endif %}</div></article>
+<div class="chat-reviews" data-chat-reviews="{{ review_snapshot.version }}" aria-live="polite"{% if not review_snapshot.html %} hidden{% endif %}>{{ review_snapshot.html|safe }}</div>
 {% if older %}<a class="chat-history" href="?before={{ history.0.pk }}">查看更早消息</a>{% endif %}
 {% if history_mode %}<p class="alert alert-info">正在查看历史消息，<a href="{% url 'chat:detail' conversation.pk %}">回到最新消息</a>后继续实时交流。</p>{% endif %}
 <div class="chat-log" data-chat-log role="log" aria-label="聊天消息" aria-live="polite">
