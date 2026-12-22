@@ -1,5 +1,9 @@
 # 青邻集
 
+## 本地答辩演示包
+
+全新本地库迁移后，运行`python manage.py import_demo_bundle`导入随仓库分发的29件在售演示商品及照片。首次分别提示为`seller_demo`与`buyer_demo`自设密码（不回显）；现有账号密码和商品均不覆盖。数据库不分发，详情见[本地演示环境使用说明](docs/本地演示环境使用说明.md)。
+
 校园闲置物品交易与面交预约系统。Python 3.13、Django 5.2、SQLite、Django Templates、Pillow；公网采用Waitress和cpolar免费HTTPS隧道。
 
 ## 当前交付状态
